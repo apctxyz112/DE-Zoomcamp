@@ -4,6 +4,8 @@ x-airflow-common: &airflow-common
     dockerfile: Dockerfile
   env_file:
     - .env
+    - path: ../.env
+      required: false
   environment: &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_DB_USER:-airflow}:${AIRFLOW_DB_PASSWORD:-airflow}@airflow-postgres:5432/${AIRFLOW_DB_NAME:-airflow}
@@ -18,7 +20,7 @@ x-airflow-common: &airflow-common
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
     - ./dbt_project:/opt/airflow/dbt_project
-    - ./secrets:/opt/airflow/secrets:ro
+    - ${ZOOMCAMP_SECRETS_DIR:-./secrets}:/opt/airflow/secrets:ro
     - airflow_logs:/opt/airflow/logs
     - airflow_data:/opt/airflow/data
   depends_on:
@@ -165,4 +167,9 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
     restart: unless-stopped

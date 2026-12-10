@@ -3,8 +3,11 @@ x-airflow-common:
   build:
     context: .
     dockerfile: Dockerfile
+  user: "${AIRFLOW_UID:-50000}:0"
   env_file:
     - .env
+    - path: ../.env
+      required: false
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -20,7 +23,7 @@ x-airflow-common:
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
     - ./sql:/opt/airflow/sql
-    - ./secrets:/opt/airflow/secrets:ro
+    - ${ZOOMCAMP_SECRETS_DIR:-./secrets}:/opt/airflow/secrets:ro
     - ./ml:/opt/airflow/ml
     - ./models:/opt/airflow/models
     - ./data:/opt/airflow/data
@@ -139,8 +142,11 @@ services:
       context: .
       dockerfile: Dockerfile
     profiles: ["ml"]
+    user: "${AIRFLOW_UID:-50000}:0"
     env_file:
       - .env
+      - path: ../.env
+        required: false
     environment:
       PYTHONPATH: /opt/airflow
       ML_MODEL_DIR: /opt/airflow/models

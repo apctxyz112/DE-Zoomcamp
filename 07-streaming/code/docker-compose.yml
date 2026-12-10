@@ -20,6 +20,11 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     volumes:
       - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:29092", "--list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
 
   jobmanager:
     build:
@@ -41,7 +46,7 @@ services:
       - |
         FLINK_PROPERTIES=
         jobmanager.rpc.address: jobmanager
-        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:19000}
+        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:${S3_API_PORT:-19000}}
         s3.path-style-access: true
         s3.connection.ssl.enabled: false
         s3.access-key: ${S3_ACCESS_KEY:-minioadmin}
@@ -66,7 +71,7 @@ services:
       - |
         FLINK_PROPERTIES=
         jobmanager.rpc.address: jobmanager
-        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:19000}
+        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:${S3_API_PORT:-19000}}
         s3.path-style-access: true
         s3.connection.ssl.enabled: false
         s3.access-key: ${S3_ACCESS_KEY:-minioadmin}
@@ -83,7 +88,31 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     ports:
-      - "5432:5432"
+      - "${STREAM_POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  client:
+    profiles: ["client"]
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    command: ["sleep", "infinity"]
+    working_dir: /workspace
+    volumes:
+      - ./src:/workspace/src:ro
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      STREAM_POSTGRES_HOST: postgres
+      STREAM_POSTGRES_PORT: "5432"
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
 
 volumes:
   kafka_data:

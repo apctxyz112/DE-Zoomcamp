@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+module_1="$repo_dir/01-docker-terraform/pipeline"
+module_2="$repo_dir/02-workflow-orchestration-airflow"
+module_3="$repo_dir/03-data-warehouse-snowflake"
+module_7="$repo_dir/07-streaming/code"
+shared_env="$repo_dir/.env"
+
+if [[ -d "$repo_dir/secrets" ]]; then
+    export ZOOMCAMP_SECRETS_DIR="$repo_dir/secrets"
+fi
+export ZOOMCAMP_LAB_USER="$(id -u):$(id -g)"
+
+compose_module_1() {
+    docker compose -f "$module_1/docker-compose.yaml" "$@"
+}
+
+compose_module_2() {
+    docker compose -f "$module_2/docker-compose.yml" \
+        --env-file "$module_2/.env" --env-file "$repo_dir/.env.example" --env-file "$shared_env" \
+        --profile ai "$@"
+}
+
+compose_module_3() {
+    AIRFLOW_UID="$(id -u)" docker compose -f "$module_3/docker-compose.yml" \
+        --env-file "$module_3/.env" --env-file "$shared_env" --profile ml "$@"
+}
+
+compose_module_7() {
+    local env_files=(--env-file "$module_3/.env")
+    if [[ -f "$module_7/.env" ]]; then
+        env_files+=(--env-file "$module_7/.env")
+    fi
+    docker compose -f "$module_7/docker-compose.yml" \
+        "${env_files[@]}" --env-file "$repo_dir/.env.example" --env-file "$shared_env" \
+        --profile client "$@"
+}
+
+compose_lab() {
+    docker compose -f "$repo_dir/compose.yaml" \
+        --env-file "$module_3/.env" --env-file "$shared_env" "$@"
+}
+
+start_model() {
+    local model
+    model=$(compose_module_2 exec -T airflow-scheduler printenv "$1")
+    if ! compose_module_2 exec -T ollama ollama show "$model" >/dev/null 2>&1; then
+        compose_module_2 exec -T ollama ollama pull "$model"
+    fi
+}
+
+case "${1:-up}" in
+    up)
+        docker compose version
+        docker info --format '{{.ServerVersion}}' >/dev/null
+        for directory in "$repo_dir" "$module_2" "$module_3"; do
+            if [[ ! -f "$directory/.env" ]]; then
+                cp -n "$directory/.env.example" "$directory/.env"
+            fi
+        done
+        mkdir -p "$module_2/secrets" "$module_3/secrets" "$module_3/data" "$module_3/models"
+        stacks=(compose_module_1 compose_module_2 compose_module_3 compose_module_7 compose_lab)
+        for stack in "${stacks[@]}"; do
+            "$stack" config --quiet
+        done
+        for stack in "${stacks[@]}"; do
+            "$stack" up -d --build --wait --wait-timeout 300
+        done
+        start_model OLLAMA_CHAT_MODEL
+        start_model OLLAMA_EMBED_MODEL
+        ;;
+    status)
+        compose_module_1 ps -a
+        compose_module_2 ps -a
+        compose_module_3 ps -a
+        compose_module_7 ps -a
+        compose_lab ps -a
+        ;;
+    stop)
+        compose_lab stop
+        compose_module_7 stop
+        compose_module_3 stop
+        compose_module_2 stop
+        compose_module_1 stop
+        ;;
+    *)
+        printf 'Dùng: bash scripts/zoomcamp [up|status|stop]\n' >&2
+        exit 2
+        ;;
+esac

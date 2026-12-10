@@ -14,8 +14,8 @@ topic_name = 'rides'
 
 # Connect to PostgreSQL
 conn = psycopg2.connect(
-    host='localhost',
-    port=5432,
+    host=os.getenv("STREAM_POSTGRES_HOST", "localhost"),
+    port=int(os.getenv("STREAM_POSTGRES_PORT", "5432")),
     database='postgres',
     user='postgres',
     password='postgres'
