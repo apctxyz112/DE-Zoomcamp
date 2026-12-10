@@ -2,75 +2,99 @@
 prev_url: 02-what-is-airflow.md
 next_url: 04-airflow-concepts.md
 ---
-# Bài 03: Installing Airflow (Windows 11 + Docker Desktop)
+# Bài 03 · Cài Airflow bằng Docker Compose
 
-## 1. Yêu cầu hệ thống trên Windows 11
-- **Docker Desktop for Windows** đã cài đặt và đang chạy (khuyến nghị bật **WSL 2 backend** trong *Settings → General → Use the WSL 2 based engine*).
-- **RAM**: Khuyến nghị cấp tối thiểu **4 GB** (tốt nhất 6–8 GB nếu chạy thêm Ollama ở Bài 15–16).
-- **Ổ cứng trống**: Khoảng 5–8 GB cho Docker images và dữ liệu NYC Taxi tạm thời.
+**Đầu ra của bài:** Mở được Airflow UI, thấy scheduler hoạt động, biết lệnh chạy ở đâu và biết dữ liệu nào còn sau khi tắt container. Học song song với [Docker từ đầu qua module này](docker-thuc-hanh.md).
 
-## 2. Giải thích cấu trúc Docker Compose ([`docker-compose.yml`](docker-compose.yml))
+## 1. Chọn nơi chạy Docker
 
-Thay vì dùng image Airflow mặc định (thiếu `duckdb`, `minio`, `snowflake-connector-python`, `dbt-snowflake`), chúng ta tạo một [`Dockerfile`](Dockerfile) kế thừa từ `apache/airflow:2.10.4-python3.11` và cài đặt toàn bộ thư viện trong [`requirements.txt`](requirements.txt).
+| Cách làm | Terminal dùng để chạy Docker | Nơi Docker tạo container | Nơi mở UI |
+| --- | --- | --- | --- |
+| VS Code desktop kết nối GitHub Codespaces | Terminal có prompt Linux trong Codespace | Docker Engine của môi trường từ xa | Tab **Ports** trong VS Code → địa chỉ local được forward hoặc URL Codespaces |
+| VS Code trên trình duyệt | Terminal Linux trong Codespace | Docker Engine của môi trường từ xa | Tab **Ports** → **Open in Browser** |
+| Windows chạy Docker Desktop | PowerShell local | Docker Engine Linux do Docker Desktop quản lý | `http://localhost:<cổng-host>` |
 
-Các service sẽ được khởi chạy:
-1. `airflow-postgres` (`postgres:16`): Lưu metadata của Airflow.
-2. `airflow-init`: Chạy một lần duy nhất để migrate database (`airflow db migrate`) và tạo tài khoản admin (`airflow` / `airflow`).
-3. `airflow-webserver`: Giao diện Web UI tại cổng **`8080`**.
-4. `airflow-scheduler`: Bộ lập lịch thực thi DAG.
-5. `ny-taxi-postgres` (`postgres:16`): Database PostgreSQL riêng cho bài thực hành ETL NYC Taxi. Trên Windows host, service này map ra cổng **`5433`** (để tránh xung đột nếu máy bạn đã cài sẵn PostgreSQL ở cổng `5432`). Bên trong mạng Docker, các container vẫn kết nối tới nó qua `ny-taxi-postgres:5432`.
-6. `pgadmin` (`dpage/pgadmin4:8.14`): Giao diện quản trị PostgreSQL tại cổng **`8085`**.
-7. `minio` (`minio/minio`): Object Storage chuẩn S3 cục bộ. API cổng **`9000`**, giao diện Web Console cổng **`9001`**.
-8. `ollama` (`ollama/ollama`, profile `ai`): Chỉ chạy khi bạn bật `--profile ai` ở Bài 15–16 để không tốn RAM ở các bài đầu.
+Nếu VS Code desktop đang kết nối Codespaces, dùng terminal **từ xa** cho toàn bộ lệnh Docker trong bài. Máy Windows chỉ chạy VS Code và trình duyệt. Nếu học hoàn toàn trên Windows, chạy Docker Desktop ở chế độ Linux containers, ưu tiên backend WSL 2.
 
-## 3. Các bước cài đặt từng bước
+Mở terminal ở **thư mục gốc repo**, rồi chạy:
 
-Mở **PowerShell** và di chuyển vào thư mục `02-workflow-orchestration-airflow`:
+```bash
+cd 02-workflow-orchestration-airflow
+docker version
+docker compose version
+```
+
+`docker version` phải có cả **Client** và **Server**. Có Client mà thiếu Server thì xử lý Docker daemon trước. Ở Codespaces, kiểm tra lại rằng terminal thuộc Codespace và cấu hình dev container hỗ trợ Docker. Ở Windows local, mở Docker Desktop và chờ engine sẵn sàng.
+
+## 2. Tạo cấu hình cho lần chạy đầu tiên
+
+Trong terminal bash của Codespaces:
+
+```bash
+cp -n .env.example .env
+```
+
+Trong PowerShell local:
 
 ```powershell
-# Bước 1: Tạo file .env từ file mẫu
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
 
-# Bước 2: Build custom Docker image cho Airflow (lần đầu mất khoảng 2-4 phút)
+Giữ mặc định khi bạn học bài 03–09. Snowflake dùng từ bài 10. `AIRFLOW_WEB_PORT` điều khiển cổng host, còn webserver trong container luôn nghe `8080`. Các thông tin đăng nhập mặc định dành cho lab riêng. Giữ port Codespaces **Private**.
+
+## 3. Build, khởi động và đọc trạng thái
+
+Các lệnh sau dùng được ở cả hai shell:
+
+```bash
+docker compose config --quiet
 docker compose build
-
-# Bước 3: Khởi động toàn bộ hệ thống ở chế độ nền (-d)
-docker compose up -d
+docker compose up -d airflow-webserver airflow-scheduler pgadmin
+docker compose ps -a
 ```
 
-## 4. Kiểm tra kết quả cài đặt
+1. `config --quiet` kiểm tra cú pháp và cấu hình đã nội suy. Nếu lỗi, sửa trước khi build.
+2. `build` dùng [Dockerfile](Dockerfile) để tạo image trên nền Airflow **2.10.3 / Python 3.11** và cài [requirements.txt](requirements.txt). Ba service Airflow chạy ba lệnh khác nhau từ cùng cấu hình build.
+3. `up -d` khởi động ba service nêu trên cùng các dependency. `airflow-postgres` khỏe → `airflow-init` migrate metadata DB và tạo user nếu thiếu → webserver và scheduler bắt đầu. `pgadmin` kéo theo `ny-taxi-postgres`. S3 được mở ở bài 10 và Ollama ở bài 16.
+4. Trong `ps -a`, `airflow-init` ở `Exited (0)` là hoàn thành. `healthy` của scheduler và webserver có thể cần vài chu kỳ healthcheck.
 
-Chờ khoảng 30–60 giây để `airflow-init` hoàn thành và `airflow-webserver` đạt trạng thái `healthy`, sau đó chạy:
-
-```powershell
-docker compose ps
+```bash
+docker compose logs --tail=80 airflow-init
+docker compose logs --tail=80 airflow-scheduler
+docker compose exec airflow-scheduler airflow version
+docker compose exec airflow-scheduler airflow config get-value core executor
+docker compose exec airflow-scheduler airflow dags list-import-errors
+docker compose exec airflow-scheduler airflow dags list
 ```
 
-Bạn sẽ thấy `airflow-webserver`, `airflow-scheduler`, `airflow-postgres`, `ny-taxi-postgres`, `pgadmin`, `minio` đều ở trạng thái `Up` / `healthy` (riêng `airflow-init` ở trạng thái `Exited (0)` là bình thường).
+Kỳ vọng thấy Airflow `2.10.3`, `LocalExecutor`, không có lỗi import và có DAG `01_hello_world`. Nếu DAG chưa hiện ngay, chờ scheduler quét rồi kiểm tra lại. Airflow UI mặc định dùng `airflow` / `airflow` và pgAdmin dùng `admin@admin.com` / `root`.
 
-Mở trình duyệt kiểm tra 3 giao diện:
-1. **Airflow UI**: [http://localhost:8080](http://localhost:8080) — Đăng nhập `airflow` / `airflow`.
-2. **pgAdmin 4**: [http://localhost:8085](http://localhost:8085) — Đăng nhập `admin@admin.com` / `root`.
-3. **MinIO Console**: [http://localhost:9001](http://localhost:9001) — Đăng nhập `minioadmin` / `minioadmin`.
+## 4. Mở đúng Airflow khi Windows đã chiếm 8080
 
-> [!TIP]
-> **Dùng DBeaver thay cho pgAdmin:** Nếu bạn thích DBeaver, tạo kết nối PostgreSQL mới với Host: `localhost`, Port: `5433`, Database: `ny_taxi`, Username: `root`, Password: `root`.
+**VS Code desktop + Codespaces.** Tab **Ports** phát hiện cổng mở ở **môi trường từ xa**. Forward port `8080` của Codespace (hoặc cổng host bạn đặt trong `.env`). Mở địa chỉ hiện trong **Forwarded Address**. Nếu địa chỉ Windows bị đụng với dự án cũ, đổi cổng local nếu VS Code cung cấp **Change Local Address Port**, hoặc mở URL HTTPS của Codespace. Ví dụ Windows có thể dùng `127.0.0.1:18080` để forward vào `8080` trên Codespace. Bạn vẫn có thể giữ cổng host và container từ xa là `8080`.
 
-## 5. Các lệnh Docker Compose hay dùng
-```powershell
-# Xem log của Airflow Scheduler
-docker compose logs -f airflow-scheduler
+**VS Code trên trình duyệt.** Mở URL HTTPS từ tab **Ports**. Cổng `localhost:8080` của Windows không nằm trên đường đi này.
 
-# Khởi động lại sau khi sửa file .env
-docker compose up -d
+**Nếu cổng trên host Docker thực sự bị chiếm.** Ví dụ `docker compose up` báo `address already in use` tại `8080`, đổi `AIRFLOW_WEB_PORT=18080` trong `.env` rồi chạy:
 
-# Tắt hệ thống (giữ nguyên dữ liệu trong volumes)
-docker compose down
-
-# Tắt và XÓA SẠCH toàn bộ dữ liệu volumes (chỉ dùng khi muốn reset từ đầu)
-docker compose down -v
+```bash
+docker compose up -d airflow-webserver
+docker compose port airflow-webserver 8080
 ```
+
+Lúc này phải mở hoặc forward **18080 của host Docker**. Healthcheck trong container vẫn dùng `localhost:8080`. Nếu chỉ Windows bị đụng cổng local của tunnel, hãy xử lý trong tab **Ports** trước. Chi tiết và sơ đồ ở [bài thực hành Docker](docker-thuc-hanh.md#ba-lớp-cổng-khi-dùng-codespaces).
+
+## 5. Thử sửa, đọc log và dừng
+
+- Xem tiếp log bằng `docker compose logs -f airflow-scheduler`. Bấm Ctrl+C để thoát trình xem log.
+- Sửa Python trong `dags/` hoặc `scripts/`, chờ parser đọc lại qua bind mount. Sửa thư viện trong `requirements.txt`, chạy `docker compose up -d --build airflow-webserver airflow-scheduler`.
+- Sửa `.env`, chạy lại `up -d` với các service cần cập nhật. `restart` tái dùng container cũ và môi trường cũ.
+- `docker compose stop` dừng dịch vụ để tiếp tục sau. `docker compose down` gỡ container và network của project, giữ named volumes. Xem [bài 18](18-additional-resources.md) trước khi xử lý lỗi bằng cách can thiệp vào volume.
+
+**Tự kiểm tra:** Từ PowerShell Windows local, trình duyệt và scheduler, từ nào trong `localhost` đang chỉ đến ba môi trường khác nhau? Tại sao `airflow-init` thoát lại là kết quả tốt? Khi đổi thư viện Python, vì sao chỉ sửa file trong VS Code chưa đủ?
+
+[Docker Compose quickstart của Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/howto/docker-compose/index.html) · [GitHub Codespaces port forwarding](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)
 
 <!-- nav:start -->
-[← Trước: What is Apache Airflow?](02-what-is-airflow.md) · [Tiếp theo: Airflow Concepts →](04-airflow-concepts.md)
+[← Bài 02](02-what-is-airflow.md) · [Thực hành Docker](docker-thuc-hanh.md) · [Bài 04 →](04-airflow-concepts.md)
 <!-- nav:end -->

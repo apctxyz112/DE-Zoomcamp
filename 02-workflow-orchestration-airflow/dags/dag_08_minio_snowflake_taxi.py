@@ -64,7 +64,10 @@ def minio_snowflake_taxi_dag():
 
     @task
     def cleanup_local_csv(csv_path: str) -> None:
-        Path(csv_path).unlink(missing_ok=True)
+        path = Path(csv_path)
+        path.unlink(missing_ok=True)
+        if path.parent.exists():
+            path.parent.rmdir()
         logger.info("Removed local temp CSV: %s", csv_path)
 
     @task

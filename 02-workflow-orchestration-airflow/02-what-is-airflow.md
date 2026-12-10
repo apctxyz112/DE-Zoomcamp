@@ -2,64 +2,46 @@
 prev_url: 01-what-is-workflow-orchestration.md
 next_url: 03-installing-airflow.md
 ---
-# Bài 02: Apache Airflow là gì?
+# Bài 02 · Apache Airflow chạy pipeline như thế nào?
 
-**Apache Airflow** là nền tảng điều phối workflow mã nguồn mở, ra đời tại Airbnb năm 2014, gia nhập Apache Incubator năm 2016 và trở thành dự án Apache cấp cao (Top-Level Project) từ năm 2019. Hiện tại dòng ổn định là **Airflow 3.x** (GA từ tháng 4/2025) — bản nâng cấp kiến trúc lớn nhất kể từ khi dự án ra đời.
+Airflow là công cụ điều phối các công việc theo lịch và theo quan hệ phụ thuộc. Bạn viết logic nghiệp vụ bằng Python hoặc SQL. Airflow quyết định lúc nào từng bước được chạy, giữ lịch sử các lần chạy và cung cấp log để bạn tìm nguyên nhân khi lỗi. Airflow trong bài học chạy phiên bản **2.10.3** với Python 3.11.
 
-## Kiến trúc Airflow 3.x
+## Từ file Python đến một lần chạy
 
-Khác với các công cụ orchestration khai báo (declarative) chạy quanh một engine duy nhất, Airflow tách rời thành nhiều thành phần độc lập, có thể scale riêng lẻ.
+```mermaid
+flowchart TD
+    F["File DAG trong dags/"] --> P["Tiến trình parse DAG"]
+    P --> M[("Metadata PostgreSQL")]
+    W["Webserver và giao diện"] <--> M
+    S["Scheduler và LocalExecutor"] <--> M
+    S --> T["Tiến trình task"]
+    T --> D[("API, file, DB hoặc kho dữ liệu")]
+```
 
-**Thành phần bắt buộc:**
-- **Scheduler**: "bộ não" của Airflow — đọc DAG đã serialize, quyết định task nào chạy khi nào, và đẩy task cho executor.
-- **DAG Processor**: tách riêng khỏi Scheduler kể từ Airflow 3 — chuyên trách parse file DAG (Python) và serialize vào metadata database, giúp Scheduler không bị chậm bởi code DAG lỗi hoặc nặng.
-- **API Server**: thay thế cho **Webserver** ở Airflow 2 — vừa cung cấp REST API, vừa phục vụ giao diện Web UI (viết lại hoàn toàn bằng React).
-- **Metadata Database** (PostgreSQL/MySQL): lưu trạng thái DAG, Task Instance, Variable, Connection...
+1. Bạn lưu file vào `dags/`. Tiến trình parse do scheduler quản lý trong stack này đọc file và tạo định nghĩa DAG. Lỗi cú pháp, import hay code chạy ở cấp module có thể làm bước này thất bại.
+2. Scheduler tìm DAG đến hạn, tạo một **DAG Run**, xác định task nào đã đủ dependency và giao cho executor. Nếu bạn bấm Trigger trong UI, webserver ghi yêu cầu chạy vào metadata DB.
+3. **LocalExecutor** chạy task trong các tiến trình ở môi trường scheduler. Khi một task gọi GitHub hoặc PostgreSQL, network và file mà task nhìn thấy thuộc container đó.
+4. Metadata DB lưu lịch, trạng thái, XCom mặc định và các đối tượng cấu hình Airflow. **PostgreSQL Taxi** lưu dữ liệu nghiệp vụ. Hai DB này là hai service độc lập.
+5. UI truy vấn metadata để hiển thị Grid, Graph và trạng thái. Volume log dùng chung giúp webserver đọc log task.
 
-**Thành phần tùy chọn:**
-- **Worker**: tiến trình thực thi task thật sự khi dùng executor phân tán (CeleryExecutor, KubernetesExecutor...).
-- **Triggerer**: xử lý các *deferrable task* (ví dụ Sensor chờ sự kiện) mà không chiếm slot worker.
-- **Executor**: không phải một service riêng mà là cấu hình bên trong Scheduler, quy định *cách* và *nơi* task được thực thi.
+| Tôi nhìn thấy gì? | Tầng nên kiểm tra đầu tiên |
+| --- | --- |
+| UI mở nhưng thiếu DAG | Parser, mount `dags/`, import Python |
+| Có DAG nhưng task queued lâu | Scheduler, executor, pool, giới hạn song song |
+| Task đỏ sau khi chạy | Log của đúng task instance, cấu hình và hệ thống đích |
+| Task xanh nhưng báo cáo sai | SQL kiểm tra nghiệp vụ, record count, khóa và nguồn |
+| Lịch và lịch sử biến mất sau khi đổi project Compose | Metadata DB và tên volume của project |
 
-Thay đổi quan trọng nhất ở Airflow 3 là **Task Execution Interface / Task SDK (AIP-72)**: worker không còn truy cập trực tiếp metadata database mà giao tiếp qua một Execution API riêng. Nhờ vậy Airflow có thể chạy task ở môi trường tách biệt (kể cả edge, đa ngôn ngữ) với mô hình bảo mật chặt hơn.
+## Airflow phù hợp với bài toán nào?
 
-## Các khái niệm cốt lõi
+Pipeline dữ liệu theo lô thường có thời điểm đến hạn, nhiều bước phụ thuộc nhau và cần chạy bù. Ví dụ mỗi tháng lấy file giao dịch, nạp kho, chạy model SQL rồi kiểm tra chất lượng. Công việc xử lý theo từng sự kiện với độ trễ rất thấp thường do hệ thống streaming đảm nhiệm. Airflow có thể điều phối phần quản trị và các job batch xung quanh hệ thống đó.
 
-- **DAG** (Directed Acyclic Graph): định nghĩa bằng Python, mô tả tập hợp Task và quan hệ phụ thuộc giữa chúng.
-- **Task**: đơn vị công việc nhỏ nhất trong một DAG.
-- **Operator / TaskFlow API**: cách viết logic cho Task — Operator truyền thống (`BashOperator`, `PythonOperator`...) hoặc TaskFlow hiện đại hơn với decorator `@task`.
-- **`logical_date`** (trước đây gọi là `execution_date`): mốc thời gian *logic* mà DAG run đó đại diện cho, không phải thời điểm DAG thực sự chạy.
-- **Backfill**: chạy bù hàng loạt DAG cho các `logical_date` trong quá khứ.
+**Executor và worker.** LocalExecutor tiết kiệm việc vận hành cho lab. Với triển khai phân tán, CeleryExecutor gửi task tới worker và dùng broker, còn KubernetesExecutor chạy task theo pod. Sensor dạng deferrable có thể chờ nhờ triggerer nếu deployment bật thành phần này. [Bài 17](17-deploy-to-the-cloud.md) giải thích khi nào các lựa chọn đó cần thiết.
 
-## Vì sao chọn Apache Airflow?
+**Tự kiểm tra:** Nếu scheduler dừng nhưng webserver và DB còn chạy, bạn có thể xem lịch sử từ UI. Các task mới sẽ thiếu tiến trình lập lịch để được đưa đến executor. Nếu cả hai PostgreSQL cùng chạy, hãy chỉ ra DB nào dùng cho log trạng thái và DB nào trả lời câu hỏi “tháng 01 có bao nhiêu chuyến?”.
 
-- **Workflows as Code (Python)**: pipeline là code Python thuần — version control bằng Git, viết unit test, tái sử dụng hàm, kiểm tra kiểu dữ liệu.
-- **Hệ sinh thái Provider phong phú**: hàng trăm package kết nối (PostgreSQL, MinIO/S3, Snowflake, dbt, DuckDB, HTTP, Docker...).
-- **Lập lịch và Backfill mạnh mẽ**: quản lý `logical_date`, hỗ trợ chạy bù theo khoảng ngày.
-- **Giao diện Web trực quan**: theo dõi DAG theo dạng Graph, Grid, Gantt, xem log chi tiết từng Task.
-
-## So sánh nhanh với Kestra
-
-| | Kestra | Apache Airflow |
-|---|---|---|
-| Định nghĩa workflow | YAML (declarative) | Python DAG (code-first) |
-| Cấu hình | UI/API, KV Store nội bộ | Code + Variables/Connections trong metadata DB |
-| Phù hợp với | Team muốn cấu hình nhanh, ít code | Team kỹ sư dữ liệu muốn tùy biến logic sâu, tích hợp CI/CD |
-
-## Lưu ý khi tra cứu tài liệu: Airflow 2.x và 3.x
-
-Rất nhiều tài liệu/tutorial trên mạng vẫn viết cho Airflow 2.x, trong khi Airflow 3 có một số thay đổi phá vỡ tương thích (breaking changes) cần chú ý:
-- Import thay đổi: `airflow.decorators.dag/task` → `airflow.sdk.dag/task`, tương tự với `BaseOperator`, `Param`...
-- Các Operator/Sensor phổ biến (`BashOperator`, `PythonOperator`, `FileSensor`...) được tách khỏi `airflow-core` sang package riêng `apache-airflow-providers-standard`.
-- `SequentialExecutor` đã bị loại bỏ.
-- `Webserver` được đổi tên/thay thế bằng `API Server`.
-
-## Tài nguyên tham khảo
-- [Apache Airflow Documentation](https://airflow.apache.org/docs/)
-- [Architecture Overview](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html)
-- [TaskFlow API Tutorial](https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html)
-- [Upgrading to Airflow 3](https://airflow.apache.org/docs/apache-airflow/stable/installation/upgrading_to_airflow3.html)
+[Kiến trúc Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/core-concepts/overview.html) · [TaskFlow API](https://airflow.apache.org/docs/apache-airflow/2.10.3/tutorial/taskflow.html)
 
 <!-- nav:start -->
-[← Trước: What is Workflow Orchestration?](01-what-is-workflow-orchestration.md) · [Tiếp theo: Installing Airflow →](03-installing-airflow.md)
+[← Bài 01](01-what-is-workflow-orchestration.md) · [Bài 03 →](03-installing-airflow.md)
 <!-- nav:end -->

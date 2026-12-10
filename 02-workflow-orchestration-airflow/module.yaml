@@ -1,6 +1,6 @@
 schema_version: 2
 title: "Workflow Orchestration (Apache Airflow)"
-summary: "Build scheduled ETL and ELT workflows with Apache Airflow, MinIO, PostgreSQL, DuckDB, Snowflake, and dbt."
+summary: "Build scheduled ETL and ELT workflows with Apache Airflow, Docker Compose, RustFS (S3), PostgreSQL, DuckDB, Snowflake, and dbt."
 units:
   - title: "What is Workflow Orchestration?"
     path: 01-what-is-workflow-orchestration.md

@@ -56,7 +56,10 @@ def postgres_taxi_dag():
 
     @task
     def cleanup(csv_path: str) -> None:
-        Path(csv_path).unlink(missing_ok=True)
+        path = Path(csv_path)
+        path.unlink(missing_ok=True)
+        if path.parent.exists():
+            path.parent.rmdir()
         logger.info("Cleaned up temporary file %s", csv_path)
 
     path = extract()

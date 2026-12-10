@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import psycopg2
+from cryptography.hazmat.primitives import serialization
 import requests
 from minio import Minio
 import snowflake.connector
@@ -188,22 +189,27 @@ def download_and_extract_taxi_csv(
     )
 
     os.makedirs(output_dir, exist_ok=True)
-    gz_path = Path(output_dir) / f"{csv_filename}.gz"
-    csv_path = Path(output_dir) / csv_filename
+    run_dir = Path(tempfile.mkdtemp(prefix="taxi-", dir=output_dir))
+    gz_path = run_dir / f"{csv_filename}.gz"
+    csv_path = run_dir / csv_filename
 
-    logger.info("Downloading %s -> %s", url, gz_path)
-    with requests.get(url, stream=True, timeout=300) as resp:
-        resp.raise_for_status()
-        with open(gz_path, "wb") as f:
-            for chunk in resp.iter_content(chunk_size=1024 * 1024):
-                if chunk:
-                    f.write(chunk)
+    try:
+        logger.info("Downloading %s -> %s", url, gz_path)
+        with requests.get(url, stream=True, timeout=300) as resp:
+            resp.raise_for_status()
+            with open(gz_path, "wb") as f:
+                for chunk in resp.iter_content(chunk_size=1024 * 1024):
+                    if chunk:
+                        f.write(chunk)
 
-    logger.info("Decompressing %s -> %s", gz_path, csv_path)
-    with gzip.open(gz_path, "rb") as f_in, open(csv_path, "wb") as f_out:
-        shutil.copyfileobj(f_in, f_out)
+        logger.info("Decompressing %s -> %s", gz_path, csv_path)
+        with gzip.open(gz_path, "rb") as f_in, open(csv_path, "wb") as f_out:
+            shutil.copyfileobj(f_in, f_out)
 
-    gz_path.unlink(missing_ok=True)
+        gz_path.unlink(missing_ok=True)
+    except Exception:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise
     return str(csv_path)
 
 
@@ -270,7 +276,11 @@ def load_csv_to_postgres(csv_path: str, taxi: str) -> int:
             cur.execute(
                 f"""
                 MERGE INTO {table} AS T
-                USING {staging_table} AS S
+                USING (
+                    SELECT DISTINCT ON (unique_row_id) *
+                    FROM {staging_table}
+                    ORDER BY unique_row_id, ctid
+                ) AS S
                 ON T.unique_row_id = S.unique_row_id
                 WHEN NOT MATCHED THEN
                     INSERT ({cols_joined})
@@ -315,25 +325,46 @@ def upload_file_to_minio(local_path: str, object_name: str, bucket_name: str | N
     return uri
 
 
-def get_snowflake_connection():
-    """Create a Snowflake connection from environment variables."""
+def get_snowflake_connection(*, use_namespace: bool = True):
+    """Connect with the configured namespace once it has been created."""
     account = os.getenv("SNOWFLAKE_ACCOUNT")
     user = os.getenv("SNOWFLAKE_USER")
+    key_path = os.getenv("SNOWFLAKE_PRIVATE_KEY_PATH")
     password = os.getenv("SNOWFLAKE_PASSWORD")
-    if not account or not user or not password or account == "your_account_identifier":
+    if not account or not user or account == "your_account_identifier" or not (key_path or password):
         raise ValueError(
-            "Snowflake credentials are not configured. "
-            "Please set SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, and SNOWFLAKE_PASSWORD in .env."
+            "Set SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, and a private key or password in .env."
         )
+
+    if key_path:
+        passphrase = os.getenv("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE")
+        key = serialization.load_pem_private_key(
+            Path(key_path).read_bytes(),
+            password=passphrase.encode() if passphrase else None,
+        )
+        credentials = {
+            "authenticator": "SNOWFLAKE_JWT",
+            "private_key": key.private_bytes(
+                serialization.Encoding.DER,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            ),
+        }
+    else:
+        credentials = {"password": password}
+
+    namespace = {}
+    if use_namespace:
+        namespace["database"] = os.getenv("SNOWFLAKE_DATABASE", "NYC_TAXI_DB")
+        namespace["schema"] = os.getenv("SNOWFLAKE_SCHEMA", "RAW")
 
     return snowflake.connector.connect(
         account=account,
         user=user,
-        password=password,
         role=os.getenv("SNOWFLAKE_ROLE", "ACCOUNTADMIN"),
         warehouse=os.getenv("SNOWFLAKE_WAREHOUSE", "COMPUTE_WH"),
-        database=os.getenv("SNOWFLAKE_DATABASE", "NYC_TAXI_DB"),
-        schema=os.getenv("SNOWFLAKE_SCHEMA", "RAW"),
+        **namespace,
+        **credentials,
     )
 
 
@@ -344,13 +375,15 @@ def ensure_snowflake_resources() -> None:
     dbt_schema = os.getenv("SNOWFLAKE_DBT_SCHEMA", "ANALYTICS")
     stage_name = os.getenv("SNOWFLAKE_STAGE", "NYC_TAXI_INTERNAL_STAGE")
 
-    with get_snowflake_connection() as conn:
+    with get_snowflake_connection(use_namespace=False) as conn:
         with conn.cursor() as cur:
             cur.execute(f"CREATE DATABASE IF NOT EXISTS {database};")
             cur.execute(f"USE DATABASE {database};")
             cur.execute(f"CREATE SCHEMA IF NOT EXISTS {raw_schema};")
             cur.execute(f"CREATE SCHEMA IF NOT EXISTS {dbt_schema};")
             cur.execute(f"USE SCHEMA {raw_schema};")
+            for taxi, schema in TAXI_SCHEMAS.items():
+                cur.execute(f"CREATE TABLE IF NOT EXISTS {taxi}_tripdata ({schema['sf_columns_ddl']});")
             cur.execute(
                 f"""
                 CREATE STAGE IF NOT EXISTS {stage_name}
@@ -426,10 +459,12 @@ def load_minio_object_to_snowflake(
                 cur.execute(f"CREATE OR REPLACE TABLE {monthly_table} ({sf_ddl});")
 
                 # 3. COPY INTO monthly staging table from Internal Stage
+                file_columns = ", ".join(f"${position}" for position in range(1, len(csv_columns) + 1))
                 copy_sql = f"""
                     COPY INTO {monthly_table} ({csv_cols_joined})
-                    FROM {stage_ref}/{filename}.gz
-                    ON_ERROR = 'CONTINUE';
+                    FROM (SELECT {file_columns} FROM {stage_ref})
+                    FILES = ('{filename}.gz')
+                    ON_ERROR = 'ABORT_STATEMENT';
                 """
                 logger.info("Running COPY INTO %s", monthly_table)
                 cur.execute(copy_sql)
@@ -457,7 +492,13 @@ def load_minio_object_to_snowflake(
                 cur.execute(
                     f"""
                     MERGE INTO {main_table} AS T
-                    USING {monthly_table} AS S
+                    USING (
+                        SELECT *
+                        FROM {monthly_table}
+                        QUALIFY ROW_NUMBER() OVER (
+                            PARTITION BY unique_row_id ORDER BY {cols_joined}
+                        ) = 1
+                    ) AS S
                     ON T.unique_row_id = S.unique_row_id
                     WHEN NOT MATCHED THEN
                         INSERT ({cols_joined})

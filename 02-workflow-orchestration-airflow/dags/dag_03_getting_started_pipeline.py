@@ -27,6 +27,7 @@ DATA_DIR = Path("/opt/airflow/data/getting_started")
     start_date=datetime(2024, 1, 1),
     schedule=None,
     catchup=False,
+    max_active_runs=1,
     default_args={
         "owner": "zoomcamp",
         "retries": 2,
@@ -36,6 +37,8 @@ DATA_DIR = Path("/opt/airflow/data/getting_started")
         "columns_to_keep": Param(
             ["brand", "price"],
             type="array",
+            items={"type": "string"},
+            allOf=[{"contains": {"const": "brand"}}, {"contains": {"const": "price"}}],
             description="Columns to retain from dummyjson products payload",
         ),
     },
@@ -58,7 +61,7 @@ def getting_started_pipeline_dag():
         data = json.loads(Path(raw_path).read_text(encoding="utf-8"))
 
         filtered_data = [
-            {col: product.get(col, "N/A") for col in columns_to_keep}
+            {col: product.get(col) for col in columns_to_keep}
             for product in data.get("products", [])
         ]
 

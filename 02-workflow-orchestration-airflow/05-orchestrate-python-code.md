@@ -6,11 +6,11 @@ next_url: 06-getting-started-pipeline.md
 
 ## 1. Thực thi Python trong Airflow
 
-Khác với Kestra cần cấu hình `io.kestra.plugin.scripts.python.Script` và đóng gói lại trong YAML, Apache Airflow chạy Python trực tiếp dưới dạng native code.
+Airflow chạy hàm Python được khai báo bằng `@task` khi task instance đến lượt thực thi.
 
 Trong module này, mọi thư viện cần thiết (`requests`, `duckdb`, `minio`, `snowflake-connector-python`, `psycopg2-binary`, `dbt-snowflake`) đã được cài đặt sẵn trong custom image thông qua [`Dockerfile`](Dockerfile) và [`requirements.txt`](requirements.txt). Nhờ vậy:
-- Task chạy cực nhanh (không mất thời gian `pip install` lại mỗi lần thực thi).
-- Môi trường đồng bộ 100% giữa các lần chạy.
+- Task dùng package đã cài lúc build image.
+- Webserver và scheduler dùng cùng cấu hình image.
 
 ## 2. Phân tích [`dags/dag_02_python_dockerhub.py`](dags/dag_02_python_dockerhub.py)
 
@@ -40,6 +40,12 @@ report_stats(collect_stats())
    ```text
    INFO - Docker Hub stats -> Image: apache/airflow | Total Pulls: ...
    ```
+
+## Mổ xẻ một request HTTP
+
+`requests.get(url, timeout=30)` gửi HTTP GET trong container scheduler. `raise_for_status()` phát hiện lỗi HTTP, còn `response.json()` giải mã response body. Đặt timeout để một endpoint chậm không giữ worker vô thời hạn. Hai retry nghĩa là tối đa ba lần thử kể cả lần đầu. Output dictionary tự qua XCom, và `report_stats(collect_stats())` tạo dependency ngay khi parse DAG.
+
+Chạy một run với `{"image_name": "apache/airflow"}`. Vào task `collect_stats`, đối chiếu log với XCom, rồi vào `report_stats` kiểm tra giá trị đã nhận. Mở run khác với một namespace/repo giả để quan sát HTTP error. Nếu lỗi import `requests`, Airflow chưa tạo được DAG và bạn phải kiểm tra image. Nếu import ổn nhưng lỗi HTTP 404, task đã chạy và cần kiểm tra URL hoặc Params.
 
 <!-- nav:start -->
 [← Trước: Airflow Concepts](04-airflow-concepts.md) · [Tiếp theo: Getting Started Pipeline →](06-getting-started-pipeline.md)

@@ -8,6 +8,6 @@ USER airflow
 
 COPY requirements.txt /requirements.txt
 
-RUN uv pip install --no-cache \
+RUN pip install --no-cache-dir \
     "apache-airflow==2.10.3" \
     -r /requirements.txt

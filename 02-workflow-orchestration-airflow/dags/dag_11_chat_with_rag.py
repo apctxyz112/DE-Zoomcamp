@@ -17,7 +17,7 @@ from scripts.rag_utils import chat_with_ollama, ingest_url_to_duckdb, retrieve_t
 logger = logging.getLogger(__name__)
 
 AIRFLOW_210_RELEASE_URL = (
-    "https://raw.githubusercontent.com/apache/airflow/2.10.4/RELEASE_NOTES.rst"
+    "https://raw.githubusercontent.com/apache/airflow/2.10.3/RELEASE_NOTES.rst"
 )
 
 
@@ -27,12 +27,17 @@ AIRFLOW_210_RELEASE_URL = (
     start_date=datetime(2024, 1, 1),
     schedule=None,
     catchup=False,
+    max_active_runs=1,
     tags=["zoomcamp", "lesson-16", "ai", "rag", "duckdb", "ollama"],
 )
 def chat_with_rag_dag():
     @task
     def ingest_docs() -> int:
-        count = ingest_url_to_duckdb(url=AIRFLOW_210_RELEASE_URL)
+        count = ingest_url_to_duckdb(
+            AIRFLOW_210_RELEASE_URL,
+            text_start="Airflow 2.10.3 (2024-11-04)",
+            text_end="Airflow 2.9.3 (2024-07-15)",
+        )
         logger.info("Ingested %d chunks into DuckDB RAG store.", count)
         return count
 

@@ -2,40 +2,34 @@
 prev_url: 09-etl-vs-elt.md
 next_url: 11-load-taxi-data-to-snowflake.md
 ---
-# Bài 10: Setup MinIO and Snowflake
+# Bài 10 · Cấu hình S3 cục bộ và Snowflake
 
-Bài học này thay thế hoàn toàn bước cài đặt GCP (`06_gcp_kv.yaml`, `07_gcp_setup.yaml`) bằng việc cấu hình **MinIO** và **Snowflake** thông qua biến môi trường `.env` và 2 DAG kiểm tra/khởi tạo.
+**Đầu ra:** Airflow kết nối được hai hệ thống, tạo bucket `nyc-taxi-raw` và Internal Stage. Bạn có thể dùng tài khoản Snowflake đang có. Xong bài 09 là đủ điều kiện tiếp tục nếu hôm nay bạn chỉ học với Docker và PostgreSQL.
 
-## Bước 1: Kiểm tra MinIO (đã chạy sẵn trong Docker)
-1. Truy cập MinIO Console tại [http://localhost:9001](http://localhost:9001).
-2. Đăng nhập với tài khoản mặc định trong `.env`: `minioadmin` / `minioadmin`.
-3. Hiện tại chưa cần tạo bucket bằng tay — DAG `07_minio_snowflake_setup` sẽ tự động tạo bucket `nyc-taxi-raw` bằng code.
+## 1. Khởi động RustFS và phân biệt ba tên
 
-## Bước 2: Tạo tài khoản Snowflake Free Trial (30 ngày, không cần thẻ)
-1. Truy cập [https://signup.snowflake.com/](https://signup.snowflake.com/).
-2. Điền họ tên, email, chọn:
-   - **Snowflake Edition**: `Standard`
-   - **Cloud Provider**: `AWS` (hoặc GCP/Azure), Region gần Việt Nam như `Asia Pacific (Singapore) - ap-southeast-1`.
-3. Kiểm tra email và bấm link kích hoạt để tạo `Username` và `Password`.
-4. Đăng nhập vào **Snowsight** (giao diện Web của Snowflake), nhìn xuống **góc dưới bên trái** (biểu tượng tài khoản) → chọn **Account → View account details** để lấy **Account Identifier** (dạng `orgname-accountname` hoặc `xy12345.ap-southeast-1`).
+```bash
+docker compose up -d minio
+docker compose ps minio
+docker compose logs --tail=50 minio
+```
 
-## Bước 3: Cấu hình `.env` (Không hardcode mật khẩu vào code!)
+| Tên | Vai trò |
+| --- | --- |
+| `rustfs/rustfs` | Image của server lưu trữ S3-compatible |
+| `minio` | Tên service cũ được giữ trong Compose, do đó là hostname nội bộ |
+| `minio` Python package | Client ký và gửi yêu cầu S3 tới server |
 
-Mở file `.env` trong thư mục `02-workflow-orchestration-airflow` và điền thông tin Snowflake của bạn:
+Mở console qua host port `9001` của Docker. Trong Codespaces mở URL riêng từ tab **Ports**. Dùng `MINIO_ROOT_USER` và `MINIO_ROOT_PASSWORD` trong `.env`. Airflow gọi S3 API ở `minio:9000`. Console 9001 dùng cho trình duyệt. Bucket giống vùng chứa object, key `green/2020/file.csv` là tên object, với dấu `/` làm tiền tố hiển thị như thư mục. Dữ liệu nằm trong volume `minio_data`.
 
-```ini
-# --- MinIO ---
-MINIO_ROOT_USER=minioadmin
-MINIO_ROOT_PASSWORD=minioadmin
-MINIO_ENDPOINT=minio:9000
-MINIO_BUCKET=nyc-taxi-raw
-MINIO_SECURE=false
+## 2. Điền tài khoản Snowflake
 
-# --- Snowflake ---
-SNOWFLAKE_ACCOUNT=your_account_identifier
-SNOWFLAKE_USER=your_snowflake_user
-SNOWFLAKE_PASSWORD=your_snowflake_password
-SNOWFLAKE_ROLE=ACCOUNTADMIN
+Trong Snowsight, lấy account identifier từ thông tin tài khoản, thường có dạng `tổ_chức-tài_khoản`. Dùng giá trị thật trong `.env`, ví dụ:
+
+```dotenv
+SNOWFLAKE_ACCOUNT=orgname-accountname
+SNOWFLAKE_USER=your_login_name
+SNOWFLAKE_ROLE=your_lab_role
 SNOWFLAKE_WAREHOUSE=COMPUTE_WH
 SNOWFLAKE_DATABASE=NYC_TAXI_DB
 SNOWFLAKE_SCHEMA=RAW
@@ -43,24 +37,49 @@ SNOWFLAKE_DBT_SCHEMA=ANALYTICS
 SNOWFLAKE_STAGE=NYC_TAXI_INTERNAL_STAGE
 ```
 
-Sau đó, chạy lại lệnh sau để các container Airflow nạp biến môi trường mới:
-```powershell
-docker compose up -d
+Warehouse là tài nguyên xử lý SQL. Database và schema tổ chức dữ liệu. Role quy định quyền. DAG setup cần quyền tạo database mới, hoặc quyền dùng database đã cấp và tạo schema, stage, table cần thiết. Với tài khoản dùng chung, nhờ quản trị viên cấp riêng role lab hoặc tạo trước các tài nguyên. Chọn warehouse nhỏ và kiểm tra auto-suspend/credits trước khi backfill. Các lựa chọn và điều khoản dùng thử được hiển thị khi [đăng ký Snowflake](https://signup.snowflake.com/).
+
+### Xác thực cho scheduler
+
+Nếu tài khoản yêu cầu xác thực phi tương tác, cấu hình key pair theo tài liệu Snowflake. Trong terminal Bash có OpenSSL, bạn có thể tạo key được mã hóa bên trong thư mục `secrets/` đã nằm trong `.gitignore`:
+
+```bash
+mkdir -p secrets
+openssl genrsa 2048 | openssl pkcs8 -topk8 -v2 aes256 -out secrets/snowflake_key.p8
+openssl pkey -in secrets/snowflake_key.p8 -pubout -out secrets/snowflake_key.pub
 ```
 
-## Bước 4: Chạy DAG kiểm tra kết nối & khởi tạo tài nguyên
+Quản trị viên gán nội dung public key, bỏ các dòng `BEGIN/END PUBLIC KEY` và ghép thành một dòng, vào `RSA_PUBLIC_KEY` cho user phù hợp. Đưa đường dẫn **trong container** và passphrase vào `.env`:
 
-1. **Chạy DAG `06_env_and_connections_check`** ([`dags/dag_06_env_and_connections_check.py`](dags/dag_06_env_and_connections_check.py)):
-   - Kiểm tra các biến môi trường đã được thiết lập chưa.
-   - Chạy song song 2 task `test_minio_connection` và `test_snowflake_connection`.
-   - Nếu cả 2 task đều xanh → kết nối từ Airflow tới MinIO và Snowflake đã thông suốt!
-2. **Chạy DAG `07_minio_snowflake_setup`** ([`dags/dag_07_minio_snowflake_setup.py`](dags/dag_07_minio_snowflake_setup.py)):
-   - `setup_minio`: Tạo bucket `nyc-taxi-raw` trên MinIO nếu chưa có.
-   - `setup_snowflake`: Tự động chạy SQL trên Snowflake để tạo:
-     - Database `NYC_TAXI_DB`
-     - Schema `RAW` (chứa dữ liệu thô nạp từ MinIO) và Schema `ANALYTICS` (chứa các bảng dbt)
-     - Named Internal Stage `NYC_TAXI_INTERNAL_STAGE` với định dạng CSV (`SKIP_HEADER = 1`, xử lý `NULL`).
+```dotenv
+SNOWFLAKE_PRIVATE_KEY_PATH=/opt/airflow/secrets/snowflake_key.p8
+SNOWFLAKE_PRIVATE_KEY_PASSPHRASE='your_local_passphrase'
+SNOWFLAKE_PASSWORD=
+```
+
+Nếu dùng Docker Desktop, chạy OpenSSL trong môi trường bạn dùng để quản lý khóa rồi đặt key trong `secrets/` của chính bản checkout đang được mount. Nếu task báo **Permission denied**, kiểm tra user của container bằng `docker compose exec airflow-scheduler id` và kiểm tra file có đọc được với user đó. Giữ quyền đọc giới hạn ở user lab cần chạy. Nếu chính sách tài khoản cho phép mật khẩu hoặc Programmatic Access Token dùng làm mật khẩu, có thể điền `SNOWFLAKE_PASSWORD` và để trống đường dẫn key. Với tài khoản yêu cầu MFA, dùng phương thức đã được quản trị viên cho phép cho job tự động.
+
+[Snowflake key-pair authentication](https://docs.snowflake.com/en/user-guide/key-pair-auth) · [Python Connector](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-connect) · [Programmatic Access Tokens](https://docs.snowflake.com/en/user-guide/programmatic-access-tokens)
+
+## 3. Nạp lại biến và chạy hai DAG
+
+```bash
+docker compose up -d airflow-webserver airflow-scheduler minio
+```
+
+1. Trigger `06_env_and_connections_check`. `check_env_vars` hiển thị cấu hình thường. Sau đó `test_minio_connection` liệt kê bucket còn `test_snowflake_connection` kiểm tra user, role và warehouse. Preflight kết nối trước khi chọn schema RAW vì schema đó có thể chưa tồn tại.
+2. Trigger `07_minio_snowflake_setup`. Hai nhánh tạo bucket và chạy DDL Snowflake. Bảng rỗng cho Green/Yellow giúp dbt nhận diện cả hai nguồn. Bài 11 sẽ nạp dữ liệu thật.
+3. Mở console RustFS để thấy bucket, và kiểm tra Snowflake trong worksheet dưới đúng role:
+
+```sql
+SELECT CURRENT_USER(), CURRENT_ROLE(), CURRENT_WAREHOUSE();
+SHOW SCHEMAS IN DATABASE NYC_TAXI_DB;
+SHOW STAGES IN SCHEMA NYC_TAXI_DB.RAW;
+SHOW TABLES IN SCHEMA NYC_TAXI_DB.RAW;
+```
+
+Thay tên trong SQL nếu bạn đã tùy chỉnh cấu hình. Nếu S3 xanh còn Snowflake đỏ, xem riêng lỗi xác thực, quyền warehouse hoặc network policy trong log task. Khi cả hai nhánh setup xanh, bạn đã sẵn sàng cho bài 11.
 
 <!-- nav:start -->
-[← Trước: ETL vs ELT](09-etl-vs-elt.md) · [Tiếp theo: ELT Workflow: Load Taxi Data to Snowflake →](11-load-taxi-data-to-snowflake.md)
+[← Bài 09](09-etl-vs-elt.md) · [Bài 11 →](11-load-taxi-data-to-snowflake.md)
 <!-- nav:end -->

@@ -11,38 +11,34 @@ Trong Bài 07–08, chúng ta đã xây dựng pipeline theo mô hình **ETL** t
 - **T (Transform)**: Xử lý, làm sạch hoặc sinh cột hash trước/trong quá trình nạp staging.
 - **L (Load)**: Lưu vào bảng đích trong PostgreSQL.
 
-Khi quy mô dữ liệu tăng lên hàng chục triệu đến hàng tỷ dòng (như toàn bộ lịch sử Yellow Taxi), máy cá nhân và database giao dịch (OLTP) như PostgreSQL sẽ bị nghẽn cổ chai về CPU, RAM và dung lượng đĩa. Lúc này, ngành Data Engineering chuyển sang mô hình **ELT**:
+Với bài phân tích nhiều tháng, **ELT** phù hợp khi nhóm muốn giữ dữ liệu thô và chạy các truy vấn biến đổi trên kho dữ liệu:
 - **E (Extract)**: Trích xuất dữ liệu thô từ nguồn.
 - **L (Load)**: Đẩy thẳng dữ liệu thô lên **Data Lake (Object Storage)** để lưu trữ rẻ và bền vững, sau đó nạp nguyên trạng vào vùng **RAW của Cloud Data Warehouse**.
 - **T (Transform)**: Tận dụng sức mạnh tính toán phân tán (MPP) của Cloud Data Warehouse để biến đổi dữ liệu bằng SQL/dbt thành các bảng Staging và Mart phục vụ phân tích.
 
 ## 2. So sánh chi tiết ETL vs ELT
 
-| Tiêu chí | ETL (PostgreSQL Local) | ELT (MinIO + Snowflake + dbt) |
+| Tiêu chí | ETL (PostgreSQL Local) | ELT (S3 cục bộ + Snowflake + dbt) |
 | :--- | :--- | :--- |
 | **Thứ tự xử lý** | Extract → Transform → Load | Extract → Load (Lake + DW RAW) → Transform |
 | **Nơi tính toán Transform** | Máy cục bộ / Python / Staging nhỏ | Cloud Data Warehouse (**Snowflake**) điều phối bởi **dbt** |
-| **Lưu trữ dữ liệu thô** | Không giữ lâu (xóa sau khi nạp) | Giữ lại toàn bộ bản gốc trên **Data Lake (MinIO)** để tái xử lý khi cần |
+| **Lưu trữ dữ liệu thô** | Không giữ lâu (xóa sau khi nạp) | Giữ lại toàn bộ bản gốc trên **Data Lake (S3 cục bộ)** để tái xử lý khi cần |
 | **Khả năng mở rộng** | Giới hạn bởi phần cứng máy cá nhân | Tách biệt Compute & Storage trên Snowflake, scale dễ dàng |
 
-## 3. Chuyển đổi kiến trúc: Từ GCP sang MinIO + Snowflake
+## 3. Kiến trúc S3, Snowflake và dbt
 
-Trong phiên bản gốc của khóa học:
-- **Data Lake**: Google Cloud Storage (GCS)
-- **Data Warehouse**: Google BigQuery (tạo `EXTERNAL TABLE` đọc thẳng từ `gs://...`).
+- **S3 cục bộ** giữ CSV bằng RustFS trong Docker.
+- **Snowflake** giữ file trong Internal Stage rồi nạp vào các bảng RAW.
+- **dbt** định nghĩa và kiểm thử các model phân tích chạy trên Snowflake.
 
-Trong hệ sinh thái mới của chúng ta:
-- **Data Lake**: **MinIO** (Object Storage chuẩn S3 chạy local trong Docker, hoàn toàn miễn phí).
-- **Data Warehouse**: **Snowflake** (Cloud Data Warehouse, dùng tài khoản Free Trial 30 ngày).
-- **Data Transformation**: **dbt** (`dbt-snowflake`).
+Snowflake chạy ngoài mạng Compose, còn hostname `minio` chỉ có nghĩa bên trong mạng đó. Task Airflow có thể kết nối cả S3 nội bộ lẫn Snowflake. Nó tải file từ S3 xuống container, dùng `PUT` để đưa file lên Internal Stage, rồi gửi lệnh `COPY INTO` và `MERGE`. Sau khi nạp, dbt chạy SQL trong Snowflake để tạo staging và marts.
 
-> [!IMPORTANT]
-> **Tại sao không tạo External Stage từ Snowflake trỏ thẳng vào MinIO?**
-> BigQuery và GCS nằm cùng trên mạng nội bộ Google Cloud nên kết nối trực tiếp được. Trong khi đó, MinIO của bạn chạy trên `localhost` (mạng Docker cục bộ sau NAT/Router nhà bạn), còn Snowflake chạy trên Cloud. Snowflake Cloud **không thể** mở kết nối ngược về `http://minio:9000` trên máy bạn.
->
-> Vì vậy, giải pháp thực tế và chuẩn xác nhất là:
-> `Python tải CSV từ MinIO` → `Upload lên Snowflake Internal Stage (lệnh PUT)` → `COPY INTO bảng Staging` → `MERGE INTO bảng RAW` → `dbt run & dbt test`.
+## Theo dõi một chuyến và chọn nơi biến đổi
+
+Ví dụ một dòng Green Taxi có pickup lúc 08:00, `fare_amount=11` và `total_amount=15.38`. Luồng bài 07 dùng Python tải/giải nén, PostgreSQL nạp staging rồi tính khóa và hợp nhất vào bảng đích. Phần chuẩn hóa và công bố dữ liệu diễn ra trong PostgreSQL. Luồng bài 11 giữ thêm bản CSV ở S3, nạp file vào RAW của Snowflake, rồi dbt chuẩn hóa cột và tổng hợp doanh thu trong kho. Cả hai luồng đều có thể thực hiện bước kỹ thuật lúc nạp như parse CSV hoặc chống trùng, dù vị trí xử lý phân tích khác nhau.
+
+**Bài tự làm:** Nếu tài chính đổi cách tính doanh thu, chỉ ra file, bảng hoặc model bạn sẽ dùng để tái tính. Nếu API đầu vào chứa cột thông tin cá nhân không được lưu vào kho, đặt bước kiểm tra và loại cột ở ranh giới nào? Nếu job phải chạy lại hai lần, nêu câu SQL để xác nhận tổng doanh thu không bị nhân đôi.
 
 <!-- nav:start -->
-[← Trước: Local DB: Learn Scheduling and Backfills](08-scheduling-and-backfills.md) · [Tiếp theo: Setup MinIO and Snowflake →](10-setup-minio-and-snowflake.md)
+[← Trước: Local DB: Learn Scheduling and Backfills](08-scheduling-and-backfills.md) · [Tiếp theo: Setup S3 cục bộ and Snowflake →](10-setup-minio-and-snowflake.md)
 <!-- nav:end -->

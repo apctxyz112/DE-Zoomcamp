@@ -95,6 +95,7 @@ Self-paced steps:
 
 - Data Lakes and Workflow Orchestration
 - Workflow orchestration with Kestra
+- [Phiên bản Airflow và Docker cho người mới](02-workflow-orchestration-airflow/)
 - Homework
 
 ### [Workshop 1: Data Ingestion](cohorts/2026/workshops/dlt.md)

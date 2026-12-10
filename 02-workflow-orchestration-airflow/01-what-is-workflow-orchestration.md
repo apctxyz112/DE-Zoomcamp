@@ -19,10 +19,10 @@ Nếu không có Orchestrator, bạn sẽ phải tự chạy thủ công từng 
 | Tiêu chí | Cron Job truyền thống | Workflow Orchestrator (Airflow) |
 | :--- | :--- | :--- |
 | **Quản lý phụ thuộc (Dependencies)** | Rất khó. Phải ước lượng thời gian (ví dụ: job A chạy 9:00, đoán job B chạy 9:15). Nếu job A chậm, job B sẽ chạy trên dữ liệu cũ hoặc lỗi. | Khai báo rõ `task_a >> task_b`. `task_b` chỉ chạy khi `task_a` thành công. |
-| **Xử lý lỗi & Thử lại (Retry)** | Tự viết code try/except, khó theo dõi lần nào thất bại. | Tích hợp sẵn `retries`, `retry_delay`, cảnh báo email/Slack khi lỗi. |
+| **Xử lý lỗi & Thử lại (Retry)** | Tự viết code try/except, khó theo dõi lần nào thất bại. | Tích hợp `retries` và `retry_delay`. Có thể cấu hình thêm cảnh báo. |
 | **Chạy bù lịch sử (Backfill)** | Phải tự viết vòng lặp bash/python truyền ngày tháng. | Hỗ trợ sẵn `logical_date` và lệnh `airflow dags backfill` theo khoảng ngày. |
 | **Giám sát & Log (Observability)** | Phải SSH vào server đọc file log rời rạc. | Giao diện Web UI tập trung: xem Graph, Grid, Gantt chart và log từng task. |
-| **Idempotency (Tính bất biến)** | Dễ gây trùng lặp dữ liệu nếu chạy lại. | Thiết kế pipeline theo ngày logic, dễ dàng kết hợp `MERGE` / `TRUNCATE` để chạy lại an toàn. |
+| **Idempotency (chạy lặp an toàn)** | Dễ gây trùng lặp dữ liệu nếu chạy lại. | Thiết kế pipeline theo ngày logic, dễ dàng kết hợp `MERGE` / `TRUNCATE` để chạy lại an toàn. |
 
 ## 3. Các tác vụ cốt lõi của một Workflow Orchestrator
 
@@ -39,6 +39,12 @@ Trong module này, bạn sẽ từng bước xây dựng từ pipeline đơn gi�
 3. Xây dựng pipeline **ETL cục bộ** nạp dữ liệu NYC Taxi vào **PostgreSQL** kèm cơ chế chống trùng lặp (`MERGE INTO`) và **Backfill**.
 4. Chuyển sang kiến trúc **ELT hiện đại**: `NYC Taxi CSV → MinIO (Data Lake) → Snowflake Internal Stage → Snowflake (Data Warehouse) → dbt (Staging & Marts + Data Tests)`.
 5. Tìm hiểu **AI & Context Engineering** và tự xây dựng pipeline **RAG cục bộ miễn phí** với **Ollama + DuckDB**.
+
+## Thực hành trên giấy
+
+Một nhóm có ba script chạy cuối tháng. Script tải file có thể mất 2 phút hoặc 25 phút, script nạp cần file đã tải xong và báo cáo cần bảng đã nạp. Viết ba bước `extract → load → report`. Với mỗi bước, ghi đầu vào, đầu ra và một lỗi có thể xảy ra. Nếu `load` thất bại, hãy chỉ ra bước nào cần giữ lại output và bước nào cần chờ. Nếu cả hai tháng 01 và 02 được chạy hôm nay, mô tả cách truyền tháng vào từng run để tránh đọc cùng file.
+
+**Đáp án để đối chiếu:** Extract nhận tháng và trả đường dẫn hoặc URI. Load nhận URI và ghi bảng/partition theo tháng. Report chỉ chạy sau khi load thành công. Airflow quản lý quan hệ phụ thuộc và retry. Câu SQL hoặc cách lưu output mới quyết định chạy lặp có làm tăng số dòng hay không.
 
 <!-- nav:start -->
 [← Quay lại README](README.md) · [Tiếp theo: What is Apache Airflow? →](02-what-is-airflow.md)

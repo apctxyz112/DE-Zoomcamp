@@ -31,6 +31,12 @@ Trên môi trường production, **không bao giờ** chỉnh sửa file DAG tr�
   - **Airflow Connections & Variables** (mã hóa trong Metadata DB bằng `AIRFLOW__CORE__FERNET_KEY`).
   - Hoặc tích hợp **Secrets Backend** chuyên dụng như AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault.
 
+## Bài thiết kế triển khai
+
+Giả sử mỗi tháng phải nạp hai file Taxi, báo lỗi trong vòng 15 phút và có thể bù lịch sử. Chọn VM, Kubernetes hoặc dịch vụ managed. Vẽ vị trí scheduler, task execution, metadata DB, kho log và object storage. Viết ra ai cấp role dữ liệu và cách bạn phát hiện khi lịch dừng. Với worker phân tán, truyền URI đối tượng thay cho đường dẫn chỉ có trên đĩa của một container.
+
+Trước khi phát hành một DAG, CI có thể parse DAG, chạy fixture nhỏ, kiểm tra image chứa package cần thiết, rồi triển khai cả DAG lẫn helper tương thích. Khi phục hồi sự cố, ưu tiên bảo toàn metadata và dữ liệu đích, tìm run/partition lỗi, rồi chạy lại bằng cơ chế phù hợp. Codespaces dùng cho học và phát triển. Các lịch bài 08 và 12 là lịch dữ liệu lịch sử; nếu triển khai chạy tháng mới, bạn phải kiểm tra nguồn tháng mới, điều chỉnh biên lịch và điều kiện dữ liệu đến.
+
 <!-- nav:start -->
 [← Trước: Bonus: Retrieval Augmented Generation (RAG)](16-retrieval-augmented-generation.md) · [Tiếp theo: Additional Resources →](18-additional-resources.md)
 <!-- nav:end -->

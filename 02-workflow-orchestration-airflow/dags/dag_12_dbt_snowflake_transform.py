@@ -19,6 +19,7 @@ DBT_PROJECT_DIR = "/opt/airflow/dbt_project"
     start_date=datetime(2024, 1, 1),
     schedule=None,
     catchup=False,
+    max_active_runs=1,
     default_args={
         "owner": "zoomcamp",
         "retries": 1,
