@@ -1,0 +1,16 @@
+schema_version: 2
+title: "Data Warehousing (MinIO & Snowflake)"
+summary: "Query and optimize analytical data in Snowflake with Micro-partitions, Clustering Keys, MinIO Data Lake, Airflow, and Python ML."
+units:
+  - title: "Data Warehouse and Snowflake"
+    path: 01-data-warehouse-and-snowflake.md
+  - title: "Micro-partitions vs Clustering"
+    path: 02-micro-partitions-vs-clustering.md
+  - title: "Snowflake Best Practices"
+    path: 03-snowflake-best-practices.md
+  - title: "Internals of Snowflake"
+    path: 04-internals-of-snowflake.md
+  - title: "Machine Learning with Snowflake & Python"
+    path: 05-machine-learning-with-snowflake.md
+  - title: "Deploying a Machine Learning Model (FastAPI + Docker)"
+    path: 06-deploying-a-machine-learning-model.md

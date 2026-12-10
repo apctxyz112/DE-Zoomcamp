@@ -1,0 +1,40 @@
+schema_version: 2
+title: "Workflow Orchestration (Apache Airflow)"
+summary: "Build scheduled ETL and ELT workflows with Apache Airflow, MinIO, PostgreSQL, DuckDB, Snowflake, and dbt."
+units:
+  - title: "What is Workflow Orchestration?"
+    path: 01-what-is-workflow-orchestration.md
+  - title: "What is Apache Airflow?"
+    path: 02-what-is-airflow.md
+  - title: "Installing Airflow"
+    path: 03-installing-airflow.md
+  - title: "Airflow Concepts"
+    path: 04-airflow-concepts.md
+  - title: "Orchestrate Python Code"
+    path: 05-orchestrate-python-code.md
+  - title: "Getting Started Pipeline"
+    path: 06-getting-started-pipeline.md
+  - title: "Local DB: Load Taxi Data to Postgres"
+    path: 07-load-taxi-data-to-postgres.md
+  - title: "Local DB: Learn Scheduling and Backfills"
+    path: 08-scheduling-and-backfills.md
+  - title: "ETL vs ELT"
+    path: 09-etl-vs-elt.md
+  - title: "Setup MinIO and Snowflake"
+    path: 10-setup-minio-and-snowflake.md
+  - title: "ELT Workflow: Load Taxi Data to Snowflake"
+    path: 11-load-taxi-data-to-snowflake.md
+  - title: "ELT Workflow: Schedule, Backfill & dbt"
+    path: 12-schedule-and-backfill-full-dataset.md
+  - title: "Introduction: Why AI for Workflows?"
+    path: 13-why-ai-for-workflows.md
+  - title: "Context Engineering with ChatGPT"
+    path: 14-context-engineering-with-chatgpt.md
+  - title: "AI-Assisted Airflow DAG Development"
+    path: 15-ai-assisted-airflow-development.md
+  - title: "Bonus: Retrieval Augmented Generation (RAG)"
+    path: 16-retrieval-augmented-generation.md
+  - title: "Bonus: Deploy to the Cloud (Optional)"
+    path: 17-deploy-to-the-cloud.md
+  - title: "Additional Resources"
+    path: 18-additional-resources.md
