@@ -81,5 +81,5 @@ SHOW TABLES IN SCHEMA NYC_TAXI_DB.RAW;
 Thay tên trong SQL nếu bạn đã tùy chỉnh cấu hình. Nếu S3 xanh còn Snowflake đỏ, xem riêng lỗi xác thực, quyền warehouse hoặc network policy trong log task. Khi cả hai nhánh setup xanh, bạn đã sẵn sàng cho bài 11.
 
 <!-- nav:start -->
-[← Bài 09](09-etl-vs-elt.md) · [Bài 11 →](11-load-taxi-data-to-snowflake.md)
+[← Chọn cách xử lý ETL hoặc ELT](09-etl-vs-elt.md) · [Luồng ELT nạp taxi vào Snowflake →](11-load-taxi-data-to-snowflake.md)
 <!-- nav:end -->

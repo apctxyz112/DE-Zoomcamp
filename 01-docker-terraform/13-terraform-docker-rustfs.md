@@ -20,6 +20,8 @@ docker ps
 
 Chạy `terraform plan` một lần nữa để thấy cấu hình ổn định. `terraform destroy` gỡ container, network và volume do bài này tạo. Kết quả file trong volume sẽ mất nếu bạn xác nhận. Giữ state trong máy học và loại khỏi Git.
 
-**Tự kiểm tra:** Khi xóa riêng container bằng Docker mà volume vẫn tồn tại, hãy đoán `terraform plan` đề xuất thao tác gì và tại sao dữ liệu upload có thể còn khi tạo lại container. Đối chiếu với bài [Docker thực hành](../02-workflow-orchestration-airflow/docker-thuc-hanh.md).
+**Tự kiểm tra**
+
+Khi xóa riêng container bằng Docker mà volume vẫn tồn tại, hãy đoán `terraform plan` đề xuất thao tác gì và tại sao dữ liệu upload có thể còn khi tạo lại container. Đối chiếu với bài [Docker thực hành](../02-workflow-orchestration-airflow/docker-thuc-hanh.md).
 
 [Terraform Docker provider](https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs) · [RustFS với Docker](https://docs.rustfs.com/en/installation/container/docker)

@@ -2,7 +2,7 @@
 prev_url: 05-orchestrate-python-code.md
 next_url: 07-load-taxi-data-to-postgres.md
 ---
-# Bài 06: Getting Started Pipeline (REST API → Python → DuckDB)
+# Bài 06 · Pipeline đầu tiên với REST API, Python và DuckDB
 
 ## 1. Tổng quan bài thực hành
 
@@ -66,5 +66,5 @@ JSON thô có khóa `products`. File đã lọc là một mảng, mỗi object c
 **Bài tự làm:** Thêm `category` vào Params và đối chiếu file trên volume. Giải thích vì sao file JSON xem được từ task khác trong stack nhưng kết nối DuckDB `:memory:` biến mất khi process kết thúc.
 
 <!-- nav:start -->
-[← Trước: Orchestrate Python Code](05-orchestrate-python-code.md) · [Tiếp theo: Local DB: Load Taxi Data to Postgres →](07-load-taxi-data-to-postgres.md)
+[← Điều phối mã Python bằng Airflow](05-orchestrate-python-code.md) · [Nạp dữ liệu taxi vào PostgreSQL →](07-load-taxi-data-to-postgres.md)
 <!-- nav:end -->

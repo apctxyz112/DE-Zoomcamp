@@ -30,3 +30,12 @@ Kiểm tra console RustFS thấy `part-*.parquet` và `_SUCCESS` trong prefix k�
 Nếu đọc dữ liệu Flink từ [Module 7](../07-streaming/kafka-flink-rustfs.md), truyền `--source-format json` và `--input s3a://nyc-taxi-lake/raw/stream/rides/lab-01/`. Spark đọc raw JSON và ghi Parquet tổng hợp xuống prefix riêng.
 
 [Spark và S3A trong RustFS](https://docs.rustfs.com/en/developer/integration/big-data/spark)
+
+## Khi Spark không đọc được RustFS
+
+- **Không có lớp S3A:** Kiểm tra `--packages org.apache.hadoop:hadoop-aws:3.3.4` và log tải thư viện.
+- **Kết nối bị từ chối:** Kiểm tra RustFS Module 3, cổng 19000 và terminal hiện ở host nào.
+- **AccessDenied:** Xác minh credential, bucket, endpoint và chế độ path-style. Chỉ ghi log tên bucket/đường dẫn, tránh ghi secret.
+- **Đường dẫn đầu ra đã có:** Chọn một prefix phiên bản mới cho bài thử. Chỉ thay kết quả cũ khi bạn đã xác định kỳ cần ghi đè.
+
+Để đối chiếu kết quả, chọn một điểm đón và một ngày, lọc tệp đầu vào bằng cùng điều kiện và đếm trực tiếp. Nếu số dòng khác nhau, kiểm tra các hàng không có ngày hoặc mã điểm đón vì script loại chúng trước khi nhóm.

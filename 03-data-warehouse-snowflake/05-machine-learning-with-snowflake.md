@@ -4,7 +4,7 @@ video_duration_seconds: 952
 prev_url: 04-internals-of-snowflake.md
 next_url: 06-deploying-a-machine-learning-model.md
 ---
-# Bài 05: Machine Learning với Snowflake và Python (`scikit-learn`)
+# Bài 05 · Huấn luyện mô hình dự đoán với Snowflake và Python
 
 Trong bài gốc, Zoomcamp minh họa **BigQuery ML** — cho phép Data Analyst xây dựng, đánh giá, giải thích và tinh chỉnh tham số (hyperparameter tuning) cho một mô hình hồi quy tuyến tính dự đoán tiền tip (`tip_amount`) hoàn toàn bằng câu lệnh SQL (`CREATE MODEL ...`).
 
@@ -14,7 +14,7 @@ Khi chuyển sang **Snowflake**, cần lưu ý một điểm khác biệt kỹ t
 
 ---
 
-## 1. Quy trình phát triển một mô hình Machine Learning
+## 1. Các bước phát triển mô hình học máy
 
 Một vòng đời ML chuẩn gồm các bước:
 1. **Thu thập & chuẩn bị dữ liệu**: Đã hoàn tất ở các bài trước (dữ liệu Yellow Taxi nằm trong RustFS Parquet & Snowflake `DATA_WAREHOUSE`).
@@ -31,7 +31,7 @@ Một vòng đời ML chuẩn gồm các bước:
 
 ---
 
-## 2. Chọn Features và Lọc dữ liệu nhiễu
+## 2. Chọn biến đầu vào và lọc dữ liệu nhiễu
 
 Từ bảng Yellow Taxi, ta chọn 7 cột làm features đầu vào và 1 cột nhãn (`tip_amount`):
 
@@ -55,7 +55,7 @@ Trong dữ liệu taxi NYC có khá nhiều chuyến đi ghi nhận `fare_amount
 
 ---
 
-## 3. Bẫy kiểu dữ liệu (Numeric vs Categorical) & Preprocessing
+## 3. Xử lý biến số và biến phân loại
 
 Đây là chi tiết rất hay trong bài giảng gốc mà bạn cần chú ý:
 - Các cột `PULocationID` (mã khu vực đón), `DOLocationID` (mã khu vực trả), và `payment_type` (1 = thẻ tín dụng, 2 = tiền mặt, 3 = miễn phí...) được lưu trong Parquet/SQL dưới dạng **số nguyên (`INTEGER`)**.
@@ -69,7 +69,7 @@ Trong dữ liệu taxi NYC có khá nhiều chuyến đi ghi nhận `fare_amount
 
 ---
 
-## 4. Huấn luyện, Đánh giá và Hyperparameter Tuning
+## 4. Huấn luyện, đánh giá và tinh chỉnh siêu tham số
 
 Trong [ml/train_tip_model.py](ml/train_tip_model.py), hàm `train_and_evaluate` thực hiện 2 vòng huấn luyện tương ứng với 2 câu `CREATE MODEL` trong `big_query_ml.sql`:
 
@@ -104,5 +104,5 @@ python -m ml.train_tip_model --source snowflake --sample-limit 200000
 Sau khi chạy xong, kiểm tra file `models/tip_model_metrics.json` để xem `MAE`, `RMSE`, `R²` của cả hai mô hình trước và sau khi tuning!
 
 <!-- nav:start -->
-[← Trước: Internals of Snowflake](04-internals-of-snowflake.md) · [Tiếp theo: Deploying a Machine Learning Model →](06-deploying-a-machine-learning-model.md)
+[← Snowflake lưu và truy vấn dữ liệu thế nào?](04-internals-of-snowflake.md) · [Triển khai mô hình dự đoán bằng FastAPI và Docker →](06-deploying-a-machine-learning-model.md)
 <!-- nav:end -->

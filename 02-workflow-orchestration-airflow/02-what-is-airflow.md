@@ -43,5 +43,5 @@ Pipeline dữ liệu theo lô thường có thời điểm đến hạn, nhiều
 [Kiến trúc Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/core-concepts/overview.html) · [TaskFlow API](https://airflow.apache.org/docs/apache-airflow/2.10.3/tutorial/taskflow.html)
 
 <!-- nav:start -->
-[← Bài 01](01-what-is-workflow-orchestration.md) · [Bài 03 →](03-installing-airflow.md)
+[← Điều phối quy trình dữ liệu là gì?](01-what-is-workflow-orchestration.md) · [Cài Airflow bằng Docker Compose →](03-installing-airflow.md)
 <!-- nav:end -->

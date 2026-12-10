@@ -2,7 +2,7 @@
 prev_url: 03-installing-airflow.md
 next_url: 05-orchestrate-python-code.md
 ---
-# Bài 04: Airflow Concepts
+# Bài 04 · Các khái niệm cốt lõi của Airflow
 
 Để làm chủ Apache Airflow, bạn cần hiểu rõ 8 khái niệm cốt lõi thông qua ví dụ thực tế trong file [`dags/dag_01_hello_world.py`](dags/dag_01_hello_world.py).
 
@@ -67,5 +67,5 @@ Mở [Airflow từ DAG đầu tiên đến vận hành](airflow-thuc-hanh.md). T
 Khi đã ôn xong Hello World, có thể pause DAG mẫu để lịch hằng ngày của ví dụ không thêm run trong lúc học bài khác.
 
 <!-- nav:start -->
-[← Trước: Installing Airflow](03-installing-airflow.md) · [Tiếp theo: Orchestrate Python Code →](05-orchestrate-python-code.md)
+[← Cài Airflow bằng Docker Compose](03-installing-airflow.md) · [Điều phối mã Python bằng Airflow →](05-orchestrate-python-code.md)
 <!-- nav:end -->

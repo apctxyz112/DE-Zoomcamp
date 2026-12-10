@@ -2,7 +2,7 @@
 prev_url: 07-load-taxi-data-to-postgres.md
 next_url: 09-etl-vs-elt.md
 ---
-# Bài 08 · Scheduling, retry và backfill PostgreSQL
+# Bài 08 · Lập lịch, thử lại và nạp bù PostgreSQL
 
 **Đầu ra:** Nạp hai tháng Green Taxi, xác định tháng còn thiếu bằng SQL rồi tạo run cho chính tháng đó. Chuẩn bị PostgreSQL và chạy thành công bài 07 trước.
 
@@ -70,5 +70,5 @@ Chạy lại SQL và kiểm tra cả ba tháng đều có dòng. Để mở rộ
 [Tài liệu DAG Runs Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/authoring-and-scheduling/dag-run.html) · [CLI backfill](https://airflow.apache.org/docs/apache-airflow/2.10.3/cli-and-env-variables-ref.html#backfill)
 
 <!-- nav:start -->
-[← Bài 07](07-load-taxi-data-to-postgres.md) · [Bài 09 →](09-etl-vs-elt.md)
+[← Nạp dữ liệu taxi vào PostgreSQL](07-load-taxi-data-to-postgres.md) · [Chọn cách xử lý ETL hoặc ELT →](09-etl-vs-elt.md)
 <!-- nav:end -->

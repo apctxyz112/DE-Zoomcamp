@@ -4,13 +4,13 @@ video_duration_seconds: 266
 prev_url: 05-machine-learning-with-snowflake.md
 next_url: ../04-analytics-engineering/01-analytics-engineering-basics.md
 ---
-# Bài 06: Triển khai mô hình Machine Learning (FastAPI + Docker)
+# Bài 06 · Triển khai mô hình dự đoán bằng FastAPI và Docker
 
 Ở [Bài 05](05-machine-learning-with-snowflake.md), chúng ta đã huấn luyện và lưu lại mô hình dự đoán tiền tip tại `models/tip_model.joblib`. Trong bài cuối của Module 3 này, chúng ta đưa mô hình đó ra khỏi môi trường huấn luyện để phục vụ dự đoán thời gian thực qua **REST API (HTTP)** chạy trong Docker container.
 
 ---
 
-## 1. So sánh kiến trúc triển khai: Bản gốc vs Bản mới
+## 1. Các thành phần khi triển khai mô hình
 
 | Bước | Bản gốc (BigQuery ML + TF Serving) | Bản mới (Snowflake/Python + FastAPI) |
 |---|---|---|
@@ -21,7 +21,7 @@ next_url: ../04-analytics-engineering/01-analytics-engineering-basics.md
 
 ---
 
-## 2. Khởi động dịch vụ ML Serving trong Docker Compose
+## 2. Khởi động dịch vụ dự đoán trong Docker Compose
 
 Đảm bảo bạn đã chạy [Bài 05](05-machine-learning-with-snowflake.md) để có file `models/tip_model.joblib`, sau đó khởi động service `ml-api` (được cấu hình sẵn trong `docker-compose.yml` dưới profile `ml`):
 
@@ -87,5 +87,5 @@ Vậy là bạn đã hoàn thành trọn vẹn vòng lặp kỹ thuật của Mo
 Bước tiếp theo ở **Module 04 (Analytics Engineering)**: chúng ta sẽ kết nối **dbt-snowflake** vào dữ liệu đã nạp để xây dựng các tầng `Intermediate` → `Marts` + `Data Quality Tests` và trực quan hóa trên **Power BI**.
 
 <!-- nav:start -->
-[← Trước: Machine Learning with Snowflake & Python](05-machine-learning-with-snowflake.md) · [Tiếp theo: Analytics Engineering Basics (Module 04) →](../04-analytics-engineering/01-analytics-engineering-basics.md)
+[← Huấn luyện mô hình dự đoán với Snowflake và Python](05-machine-learning-with-snowflake.md) · [Nền tảng kỹ thuật phân tích dữ liệu →](../04-analytics-engineering/01-analytics-engineering-basics.md)
 <!-- nav:end -->

@@ -1,4 +1,4 @@
-# Module 2 · Workflow Orchestration với Airflow
+# Module 2 · Điều phối quy trình với Airflow
 
 Bạn sẽ lấy dữ liệu NYC Taxi, nạp một tháng vào PostgreSQL, chạy bù khi thiếu dữ liệu, rồi lặp lại trên Snowflake và kiểm tra bảng phân tích bằng dbt. Mỗi bài có ví dụ, thao tác thực hành và dấu hiệu để tự kiểm tra. Bắt đầu ở bài 01 nếu bạn mới học data engineering. Nếu đang mở nhầm Airflow của dự án cũ trên Windows, xem thẳng [bài 03, mục mở đúng cổng](03-installing-airflow.md#4-mở-đúng-airflow-khi-windows-đã-chiếm-8080).
 
@@ -47,7 +47,7 @@ docker compose ps -a
 
 Ở Windows local, tạo `.env` bằng PowerShell theo [bài 03](03-installing-airflow.md) rồi dùng cùng các lệnh Docker. Trong Codespaces, mở cổng 8080 qua tab **Ports**. Tên đăng nhập lab của Airflow là `airflow` / `airflow`. Chạy các bài 01–09 với stack này. Chỉ bật `rustfs` ở bài 10 và `ollama` ở bài 16. Snowflake cần tài khoản và có thể sử dụng credits. Học với một tháng Green trước.
 
-## Tìm code theo nơi xử lý
+## Tìm mã nguồn theo từng bước xử lý
 
 - [docker-compose.yml](docker-compose.yml), [Dockerfile](Dockerfile), [requirements.txt](requirements.txt) và [.env.example](.env.example) giải thích service, image, thư viện và cấu hình.
 - [dags/](dags/) chứa khai báo workflow và dependency. Airflow nhận diện DAG bằng `dag_id`, tên file Python có thể khác.

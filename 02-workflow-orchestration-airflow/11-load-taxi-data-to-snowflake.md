@@ -2,9 +2,9 @@
 prev_url: 10-setup-minio-and-snowflake.md
 next_url: 12-schedule-and-backfill-full-dataset.md
 ---
-# Bài 11: ELT Workflow — Load Taxi Data to Snowflake
+# Bài 11 · Luồng ELT nạp taxi vào Snowflake
 
-## 1. Luồng dữ liệu thực tế (Data Flow)
+## 1. Luồng dữ liệu thực tế
 
 Trong bài này, chúng ta chạy DAG [`dags/dag_08_minio_snowflake_taxi.py`](dags/dag_08_minio_snowflake_taxi.py) để thực hiện luồng ELT hoàn chỉnh:
 
@@ -74,5 +74,5 @@ Log `load_to_snowflake` cho biết bước gặp lỗi là tải object, PUT, CO
 **Tự kiểm tra:** Vì sao task cleanup xóa được CSV ở scheduler trong lúc task Snowflake vẫn chạy? Task Snowflake nhận object key qua XCom và tải bản riêng từ S3. File trong Snowflake Internal Stage và file S3 là hai bản ở hai hệ thống.
 
 <!-- nav:start -->
-[← Trước: Setup RustFS and Snowflake](10-setup-minio-and-snowflake.md) · [Tiếp theo: ELT Workflow: Schedule, Backfill & dbt →](12-schedule-and-backfill-full-dataset.md)
+[← Cấu hình S3 cục bộ và Snowflake](10-setup-minio-and-snowflake.md) · [Lập lịch, nạp bù và biến đổi bằng dbt →](12-schedule-and-backfill-full-dataset.md)
 <!-- nav:end -->

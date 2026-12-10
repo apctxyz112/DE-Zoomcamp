@@ -4,7 +4,7 @@ video_duration_seconds: 366
 prev_url: 03-snowflake-best-practices.md
 next_url: 05-machine-learning-with-snowflake.md
 ---
-# Bài 04: Internals of Snowflake (và đối chiếu với BigQuery)
+# Bài 04 · Snowflake lưu và truy vấn dữ liệu thế nào?
 
 Trong [Bài 03](03-snowflake-best-practices.md), bạn đã nắm các nguyên tắc tối ưu chi phí và tốc độ. Để hiểu *tại sao* những nguyên tắc đó lại hiệu quả (ví dụ: tại sao `SELECT *` tốn kém, tại sao các node có thể đọc dữ liệu song song mà không nghẽn cổ chai), bài này mở "nắp capo" để xem kiến trúc bên trong của **Snowflake** và đối chiếu 1-1 với **BigQuery (`Colossus` – `Jupiter` – `Dremel`)** trong bài giảng gốc.
 
@@ -90,5 +90,5 @@ Trong bài Homework ([sql/03_snowflake_hw.sql](sql/03_snowflake_hw.sql)), bạn 
 - [Dremel Paper (Google Research)](https://research.google/pubs/pub36632/)
 
 <!-- nav:start -->
-[← Trước: Snowflake Best Practices](03-snowflake-best-practices.md) · [Tiếp theo: Machine Learning with Snowflake & Python →](05-machine-learning-with-snowflake.md)
+[← Thực hành tối ưu Snowflake](03-snowflake-best-practices.md) · [Huấn luyện mô hình dự đoán với Snowflake và Python →](05-machine-learning-with-snowflake.md)
 <!-- nav:end -->

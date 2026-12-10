@@ -2,7 +2,7 @@
 prev_url: 14-context-engineering-with-chatgpt.md
 next_url: 16-retrieval-augmented-generation.md
 ---
-# Bài 15: AI-Assisted Airflow DAG Development
+# Bài 15 · Dùng AI hỗ trợ viết DAG Airflow
 
 ## 1. Đọc và chỉnh sửa DAG trong IDE
 
@@ -71,5 +71,5 @@ docker compose exec airflow-scheduler airflow dags test lab_airflow_basics 2024-
 Kết quả mong đợi: parser không báo lỗi, cây task hiện đúng dependency và log cả hai nhánh xuất hiện. Thử một input sai rồi kiểm tra xem validation có chặn hay không. Lệnh `dags test` chạy task thật, vì vậy dùng DAG lab này khi chỉ đang thử code.
 
 <!-- nav:start -->
-[← Trước: Context Engineering with ChatGPT](14-context-engineering-with-chatgpt.md) · [Tiếp theo: Bonus: Retrieval Augmented Generation (RAG) →](16-retrieval-augmented-generation.md)
+[← Cung cấp ngữ cảnh cho ChatGPT](14-context-engineering-with-chatgpt.md) · [Hỏi đáp có truy xuất tài liệu bằng RAG →](16-retrieval-augmented-generation.md)
 <!-- nav:end -->

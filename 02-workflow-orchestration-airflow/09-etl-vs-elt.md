@@ -2,7 +2,7 @@
 prev_url: 08-scheduling-and-backfills.md
 next_url: 10-setup-minio-and-snowflake.md
 ---
-# Bài 09: ETL vs ELT
+# Bài 09 · Chọn cách xử lý ETL hoặc ELT
 
 ## 1. Phân biệt ETL và ELT
 
@@ -40,5 +40,5 @@ Ví dụ một dòng Green Taxi có pickup lúc 08:00, `fare_amount=11` và `tot
 **Bài tự làm:** Nếu tài chính đổi cách tính doanh thu, chỉ ra file, bảng hoặc model bạn sẽ dùng để tái tính. Nếu API đầu vào chứa cột thông tin cá nhân không được lưu vào kho, đặt bước kiểm tra và loại cột ở ranh giới nào? Nếu job phải chạy lại hai lần, nêu câu SQL để xác nhận tổng doanh thu không bị nhân đôi.
 
 <!-- nav:start -->
-[← Trước: Local DB: Learn Scheduling and Backfills](08-scheduling-and-backfills.md) · [Tiếp theo: Setup S3 cục bộ and Snowflake →](10-setup-minio-and-snowflake.md)
+[← Lập lịch, thử lại và nạp bù PostgreSQL](08-scheduling-and-backfills.md) · [Cấu hình S3 cục bộ và Snowflake →](10-setup-minio-and-snowflake.md)
 <!-- nav:end -->

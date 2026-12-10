@@ -2,7 +2,7 @@
 prev_url: 15-ai-assisted-airflow-development.md
 next_url: 17-deploy-to-the-cloud.md
 ---
-# Bài 16: Bonus — Retrieval Augmented Generation (RAG)
+# Bài 16 · Hỏi đáp có truy xuất tài liệu bằng RAG
 
 ## 1. RAG đưa tài liệu vào câu hỏi như thế nào?
 
@@ -13,7 +13,7 @@ LLM thông thường chỉ biết những gì nằm trong dữ liệu huấn luy
 2. **Augment (Bổ sung ngữ cảnh)**: Ghép các đoạn tài liệu tìm được vào trong prompt gửi cho LLM.
 3. **Generate (Sinh câu trả lời)**: LLM tổng hợp câu trả lời **chỉ dựa trên ngữ cảnh được cung cấp**.
 
-## 2. Kiến trúc RAG Local miễn phí (Ollama + DuckDB)
+## 2. Kiến trúc RAG cục bộ với Ollama và DuckDB
 
 Bài thực hành chạy Ollama và DuckDB trong môi trường Docker của bạn. Ollama cần tải model và sử dụng CPU, RAM, dung lượng đĩa của môi trường đó:
 - **Ollama**: Chạy model chat (`llama3.2:3b`) và model tạo vector embedding (`nomic-embed-text`) ngay trên Docker.
@@ -56,7 +56,7 @@ docker compose exec ollama ollama pull nomic-embed-text
    - `answer_with_rag`: Truy xuất 4 đoạn liên quan nhất từ DuckDB và yêu cầu `llama3.2:3b` trả lời **chỉ dựa trên Context**.
 3. Vào **Logs** của `answer_with_rag` và so sánh: đối chiếu từng tính năng với release notes và ghi lại thông tin nào còn thiếu bằng chứng.
 
-## 5. Best Practices khi làm RAG thực tế
+## 5. Các lưu ý khi dùng RAG
 1. **Cập nhật định kỳ**: Chạy lại pipeline ingest khi tài liệu gốc thay đổi.
 2. **Tinh chỉnh kích thước Chunk**: Chunk quá nhỏ sẽ thiếu ngữ cảnh; quá lớn sẽ làm loãng vector embedding.
 3. **Luôn yêu cầu LLM trích dẫn hoặc từ chối khi không có thông tin** trong System Prompt để tránh bịa đặt.
@@ -72,5 +72,5 @@ docker compose exec airflow-scheduler python -c "import duckdb; print(duckdb.con
 Đợi ingest hoàn thành trước khi chạy lệnh vì DuckDB single-file có cơ chế khóa ghi. So hai câu trả lời bằng cách chọn một tính năng được nêu, tìm dòng nguồn và đánh dấu đúng, sai, hoặc chưa đủ bằng chứng. Model có thể trả khác nhau qua các lần chạy. Model tải về nằm trong `ollama_data`, vùng vector nằm trong `airflow_data`. Khi học xong, dừng Ollama bằng `docker compose --profile ai stop ollama`.
 
 <!-- nav:start -->
-[← Trước: AI-Assisted Airflow DAG Development](15-ai-assisted-airflow-development.md) · [Tiếp theo: Bonus: Deploy to the Cloud (Optional) →](17-deploy-to-the-cloud.md)
+[← Dùng AI hỗ trợ viết DAG Airflow](15-ai-assisted-airflow-development.md) · [Tùy chọn triển khai Airflow lên đám mây →](17-deploy-to-the-cloud.md)
 <!-- nav:end -->

@@ -2,58 +2,14 @@
 prev_url: 02-what-is-dbt.md
 next_url: 04-dbt-project-structure.md
 ---
-# dbt Core vs dbt Cloud
+# 03 · Chạy dbt Core trong VS Code
 
+dbt Core chạy bằng CLI trong terminal. Bạn quản lý phiên bản, profile kết nối và cách lập lịch. dbt Cloud cung cấp môi trường quản lý tập trung với giao diện phát triển và lịch chạy. Các khái niệm source, model, test và lineage vẫn áp dụng trong cả hai.
 
-> 📄 Official feature comparison: [dbt Core vs dbt Cloud](https://www.getdbt.com/product/dbt-core-vs-dbt-cloud)
+Lộ trình dùng **dbt Core + adapter Snowflake**. Trong Codespaces, cài adapter vào môi trường dự án, cấu hình profile qua biến môi trường và dùng `dbt debug` để phân biệt lỗi xác thực với lỗi SQL. Chọn warehouse thấp phù hợp để học và kiểm tra phạm vi dữ liệu trước khi chạy nhiều tháng.
 
-## dbt Core
-- Born in **2016** as a fully **open-source, command-line tool**
-- 100% free, runs locally on your own machine
-- All code is available on GitHub (can fork, modify, etc.)
+**Tự kiểm tra**
 
-## dbt Cloud
-- Introduced **two years after dbt Core** (~2018) by dbt Labs (originally called Fishtown Analytics)
-- Sold as a **paid SaaS platform** — no need to manage infrastructure yourself
-- Handles the heavy lifting:
-  - Hosting dbt documentation
-  - Orchestration
-  - Environment setup
-  - Backups of dbt artifacts (e.g. for Slim CI)
-- Comes with **collaboration and security features** useful for teams/companies
+`dbt debug` qua chỉ chứng minh kết nối và profile dùng được. Sau đó chạy `dbt build` để biết model, seeds và tests có chạy đúng không.
 
-## How They Were Used Together (Hybrid Approach)
-- Common pattern: more technical users worked with dbt Core; less technical users used dbt Cloud
-- The two were designed to be **compatible** — e.g. developers could work locally with dbt Core while production runs were executed through dbt Cloud
-- dbt Labs published an article in **October 2024** outlining how both products were meant to coexist side by side → [How we think about dbt Core and dbt Cloud](https://www.getdbt.com/blog/how-we-think-about-dbt-core-and-dbt-cloud)
-
-## dbt Fusion — The Future
-- In **May 2025**, dbt Labs announced a **full rewrite of the code base** using a new engine called **Fusion**
-- Key improvements:
-  - **Faster compilation** of dbt code (up to 30x faster in some cases)
-  - **Better developer experience** — catches many errors *before* running/building, saving time and money
-- dbt Core will continue to be maintained, but **Fusion is the future direction** for both Core and Cloud
-
-### Fusion Limitations
-- **Not supported by all adapters** — as of early 2026, Fusion supports major adapters like Snowflake, Databricks, Postgres (and derivatives), BigQuery, and Redshift
-- Notably **does not support DuckDB** (yet) or many community-maintained adapters
-- If you use a less common adapter, dbt Fusion and the newest versions of dbt Cloud may not work for you
-- Adapter support is being actively expanded — check the official docs for the current list
-
-> 📄 Fusion upgrade guide: [Upgrading to the dbt Fusion engine](https://docs.getdbt.com/docs/dbt-versions/core-upgrade/upgrading-to-fusion)
-> 📄 Full adapter support list: [Supported features](https://docs.getdbt.com/docs/fusion/supported-features)
-
-## New Vision: Unified License
-- Instead of splitting users between Core and Cloud, Fusion envisions **everyone having a dbt license**
-- Users can choose to work in:
-  - The **dbt Cloud IDE**, or
-  - **VS Code** using the official dbt Labs extension
-- Both options are backed by the same Fusion engine
-
-## Course setup
-
-Use dbt Core with the Snowflake adapter from VS Code or a Codespaces terminal. The [Snowflake lab](snowflake-power-bi.md) walks through the profile, source tables, models, and tests.
-
-<!-- nav:start -->
-[← Previous: What is dbt?](02-what-is-dbt.md) · [Next: dbt Project Structure →](04-dbt-project-structure.md)
-<!-- nav:end -->
+[Thiết lập Snowflake](snowflake-power-bi.md) · [Tiếp theo: Cấu trúc dự án](04-dbt-project-structure.md)

@@ -2,7 +2,7 @@
 prev_url: 04-airflow-concepts.md
 next_url: 06-getting-started-pipeline.md
 ---
-# Bài 05: Orchestrate Python Code
+# Bài 05 · Điều phối mã Python bằng Airflow
 
 ## 1. Thực thi Python trong Airflow
 
@@ -48,5 +48,5 @@ report_stats(collect_stats())
 Chạy một run với `{"image_name": "apache/airflow"}`. Vào task `collect_stats`, đối chiếu log với XCom, rồi vào `report_stats` kiểm tra giá trị đã nhận. Mở run khác với một namespace/repo giả để quan sát HTTP error. Nếu lỗi import `requests`, Airflow chưa tạo được DAG và bạn phải kiểm tra image. Nếu import ổn nhưng lỗi HTTP 404, task đã chạy và cần kiểm tra URL hoặc Params.
 
 <!-- nav:start -->
-[← Trước: Airflow Concepts](04-airflow-concepts.md) · [Tiếp theo: Getting Started Pipeline →](06-getting-started-pipeline.md)
+[← Các khái niệm cốt lõi của Airflow](04-airflow-concepts.md) · [Pipeline đầu tiên với REST API, Python và DuckDB →](06-getting-started-pipeline.md)
 <!-- nav:end -->

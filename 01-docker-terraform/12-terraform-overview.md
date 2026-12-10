@@ -4,66 +4,24 @@ video_duration_seconds: 190
 prev_url: 11-cleanup.md
 next_url: 13-terraform-docker-rustfs.md
 ---
-# Terraform Overview
+# 12 · Terraform và hạ tầng dưới dạng mã
 
+Terraform đọc cấu hình HCL, đối chiếu với các tài nguyên đã ghi trong state rồi báo những thao tác cần làm. Provider đại diện cho hệ thống có thể quản lý; lab này dùng Docker provider để tạo network, volume và container.
 
-## Concepts
-### Introduction
-1. What is [Terraform](https://www.terraform.io)?
-   * open-source tool by [HashiCorp](https://www.hashicorp.com), used for provisioning infrastructure resources
-   * supports DevOps best practices for change management
-   * Managing configuration files in source control to maintain an ideal provisioning state
-     for testing and production environments
-2. What is IaC?
-   * Infrastructure-as-Code
-   * build, change, and manage your infrastructure in a safe, consistent, and repeatable way
-     by defining resource configurations that you can version, reuse, and share.
-3. Some advantages
-   * Infrastructure lifecycle management
-   * Version control commits
-   * Very useful for stack-based deployments, and with cloud providers such as AWS, GCP, Azure, K8S…
-   * State-based approach to track resource changes throughout deployments
+| Lệnh | Câu hỏi lệnh giúp trả lời |
+| --- | --- |
+| `terraform init` | Provider và module đã được tải chưa? |
+| `terraform validate` | Cấu hình có hợp lệ theo schema không? |
+| `terraform plan` | Terraform sẽ tạo, sửa hoặc gỡ tài nguyên nào? |
+| `terraform apply` | Áp kế hoạch đã kiểm tra vào môi trường |
+| `terraform state list` | Tài nguyên nào đang được state theo dõi? |
 
-Terraform runs locally and uses a provider to plan and apply changes in a
-cloud platform:
+State có thể chứa thông tin nhạy cảm, nên giữ ngoài Git. Đọc kỹ plan, nhất là các dòng làm thay thế tài nguyên hoặc xóa volume.
 
-![Terraform runs on a local machine and manages resources in a cloud provider.](images/terraform-provider-flow.png)
+**Tự kiểm tra**
 
-### Files
-* `main.tf`
-* `variables.tf`
-* Optional: `resources.tf`, `output.tf`
-* `.tfstate`
+Mở [main.tf](terraform/local_rustfs/main.tf), tìm resource container và hai tài nguyên mà container phụ thuộc. Sau đó thử lần lượt init, validate và plan theo bài kế tiếp.
 
-### Declarations
-* `terraform`: configure basic Terraform settings to provision your infrastructure
-   * `required_version`: minimum Terraform version to apply to your configuration
-   * `backend`: stores Terraform's "state" snapshots, to map real-world resources to your configuration.
-      * `local`: stores state file locally as `terraform.tfstate`
-   * `required_providers`: specifies the providers required by the current module
-* `provider`:
-   * adds a set of resource types and/or data sources that Terraform can manage
-   * The Terraform Registry is the main directory of publicly available providers from most major infrastructure platforms.
-* `resource`
-  * blocks to define components of your infrastructure
-  * Project modules/resources: `docker_network`, `docker_volume` and `docker_container`
-* `variable` & `locals`
-  * runtime arguments and constants
+[Tiếp theo: Tạo RustFS bằng Terraform](13-terraform-docker-rustfs.md)
 
-### Execution steps
-1. `terraform init`:
-    * Initializes & configures the backend, installs plugins/providers, & checks out an existing configuration from a version control
-2. `terraform plan`:
-    * Matches/previews local changes against a remote state, and proposes an Execution Plan.
-3. `terraform apply`:
-    * Asks for approval to the proposed plan and applies changes via the configured provider
-4. `terraform destroy`
-    * Removes the resources Terraform manages
-
-## Terraform Workshop
-
-Continue with [Terraform and RustFS](13-terraform-docker-rustfs.md) to provision a local Docker service.
-
-<!-- nav:start -->
-[← Previous: Cleanup](11-cleanup.md) · [Next: Terraform và RustFS →](13-terraform-docker-rustfs.md)
-<!-- nav:end -->
+![Terraform dùng provider để quản lý tài nguyên](images/terraform-provider-flow.png)

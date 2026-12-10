@@ -7,21 +7,18 @@ cohorts:
   - identifier: "2027"
     content: root
 description: |
-  Data Engineering Zoomcamp is a free, intensive course that takes you from data engineering fundamentals to building production-grade data pipelines with industry-standard tools. No previous data engineering experience is required.
-
-  The repository's lab syllabus runs on Docker, Airflow, RustFS (S3), Snowflake, dbt, Spark, Kafka, Flink, and Power BI. Start with the module links in the repository README.
-
-  The course runs for ten weeks: seven weeks of modules covering containerization and infrastructure as code, workflow orchestration, data warehousing, analytics engineering, batch processing, and streaming, followed by three weeks for a final project. Each module has video lectures, reading material, and a homework assignment.
-outcome: Build production-grade data pipelines with industry-standard tools, starting from data engineering fundamentals.
-starting_point: You are new to data engineering and want to understand how production data pipelines fit together.
-prerequisites: You can write Python and SQL, use the command line, and have some Docker familiarity.
+  Lộ trình thực hành kỹ thuật dữ liệu bằng tiếng Việt, từ Docker và PostgreSQL đến vận hành pipeline, xử lý dữ liệu và báo cáo.
+  Các bài dùng Airflow, RustFS, Snowflake, dbt, Spark, Kafka, Flink và Power BI. Mở README ở thư mục gốc để chọn module.
+outcome: Xây dựng một pipeline từ nguồn đến báo cáo và kiểm chứng kết quả bằng dữ liệu, log và SQL.
+starting_point: Bạn mới học kỹ thuật dữ liệu và muốn hiểu một pipeline hoàn chỉnh.
+prerequisites: Biết Python và SQL cơ bản. Module đầu giải thích terminal, Docker và PostgreSQL.
 progression:
-  - heading: I can write code, but the pipeline is still a black box
-    description: I want to understand how data moves from a source into a dependable analytical system.
-  - heading: I connect every stage of the data journey
-    description: I practice ingestion, orchestration, warehousing, analytics engineering, batch processing, and streaming.
-  - heading: I ship a production-grade data pipeline
-    description: I bring the tools together in a final project that takes data from ingestion to useful output.
+  - heading: Tôi muốn hiểu dữ liệu đi qua hệ thống thế nào
+    description: Dùng Docker, Python và PostgreSQL để chạy pipeline đầu tiên.
+  - heading: Tôi có thể nạp và biến đổi dữ liệu theo lịch
+    description: Dùng Airflow, RustFS, Snowflake, dbt, Spark và Flink.
+  - heading: Tôi có thể kiểm chứng một dự án đầu cuối
+    description: Nối nguồn với bảng báo cáo và đối chiếu số liệu Power BI.
 urls:
   repository: https://github.com/DataTalksClub/data-engineering-zoomcamp
   docs: https://datatalks.club/docs/courses/data-engineering-zoomcamp/
@@ -41,4 +38,4 @@ instructors:
     url: https://www.linkedin.com/in/jmperafan/
   - name: Arsalan Noorafkan
     url: https://www.linkedin.com/in/arsalan0/
-weekly_commitment: Free. Plan for 10 to 15 hours a week during the cohort.
+weekly_commitment: Có thể tự học theo nhịp riêng. Dành khoảng 10 đến 15 giờ mỗi tuần nếu học theo tiến độ của khóa gốc.

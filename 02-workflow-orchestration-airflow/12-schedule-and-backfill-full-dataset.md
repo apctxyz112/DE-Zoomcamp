@@ -2,7 +2,7 @@
 prev_url: 11-load-taxi-data-to-snowflake.md
 next_url: 13-why-ai-for-workflows.md
 ---
-# Bài 12: ELT Workflow — Schedule, Backfill & dbt Transformation
+# Bài 12 · Lập lịch, nạp bù và biến đổi bằng dbt
 
 Bài học này kết hợp 2 phần quan trọng:
 1. Lập lịch & Backfill dữ liệu lên MinIO + Snowflake ([`dags/dag_09_minio_snowflake_taxi_scheduled.py`](dags/dag_09_minio_snowflake_taxi_scheduled.py)).
@@ -65,7 +65,7 @@ File [sources.yml](dbt_project/models/staging/sources.yml) khai báo hai bảng 
 - [`dm_monthly_revenue.sql`](dbt_project/models/marts/dm_monthly_revenue.sql): Bảng tổng hợp doanh thu theo tháng và loại xe (`total_trips`, `total_passengers`, `avg_trip_distance`, `total_revenue`...).
 - **Materialization (`table`)**: Lưu thành bảng vật lý trên Snowflake để các công cụ BI (Power BI, Metabase, Looker...) truy vấn tức thì.
 
-### 5. Data Tests (`schema.yml`)
+### 5. Kiểm thử dữ liệu trong `schema.yml`
 Trong [`staging/schema.yml`](dbt_project/models/staging/schema.yml) và [`marts/schema.yml`](dbt_project/models/marts/schema.yml), ta cấu hình các bài test tự động:
 - `not_null` trên `unique_row_id`, `pickup_datetime`, `service_type`, `revenue_month`.
 - `unique` trên `unique_row_id` ở tầng staging (đảm bảo `MERGE` không bị trùng).
@@ -94,5 +94,5 @@ dbt_debug  >>  dbt_run  >>  dbt_test
    Khi cả hai loại đã được nạp, truy vấn có thể trả về cả `yellow` và `green`. So sánh `total_trips` theo loại và tháng với raw sau khi áp điều kiện lọc của staging. Kiểm tra từng test `PASS` ở log `dbt_test`. Tự giải thích vì sao `dbt debug` xanh chỉ xác nhận cấu hình/kết nối, và vì sao view phản ánh nguồn mới trong khi mart dạng table cần chạy lại.
 
 <!-- nav:start -->
-[← Trước: ELT Workflow: Load Taxi Data to Snowflake](11-load-taxi-data-to-snowflake.md) · [Tiếp theo: Introduction: Why AI for Workflows? →](13-why-ai-for-workflows.md)
+[← Luồng ELT nạp taxi vào Snowflake](11-load-taxi-data-to-snowflake.md) · [Khi nào AI có ích cho quy trình dữ liệu? →](13-why-ai-for-workflows.md)
 <!-- nav:end -->

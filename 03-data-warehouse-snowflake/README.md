@@ -1,106 +1,69 @@
-# Module 03: Data Warehouse (RustFS + Airflow + dlt + Snowflake + FastAPI ML)
+# Module 03 · Kho dữ liệu với RustFS và Snowflake
 
-Bạn sẽ tải NYC Yellow Taxi 2024, kiểm tra dữ liệu Parquet trong RustFS và nạp một tháng vào Snowflake để đọc Query Profile. Python tải và chuẩn hóa dữ liệu, dlt ghi manifest kiểm toán và Airflow điều phối từng bước. Phần nâng cao huấn luyện hồi quy dự đoán tip và phục vụ kết quả qua FastAPI.
+Tải một tháng dữ liệu Yellow Taxi, kiểm tra tệp Parquet trong RustFS và nạp vào Snowflake. Sau đó truy vấn cùng dữ liệu ở hai bảng và dùng Query Profile để giải thích số phân vùng đã quét. Phần nâng cao huấn luyện mô hình dự đoán tiền tip và mở API dự đoán bằng FastAPI.
 
----
+| Bài | Kết quả thực hành |
+| --- | --- |
+| [01 · Kho dữ liệu với Snowflake](01-data-warehouse-and-snowflake.md) | Nhìn được một tệp từ nguồn đến bảng |
+| [02 · Phân vùng vi mô và clustering](02-micro-partitions-vs-clustering.md) | So sánh hai truy vấn với cùng điều kiện lọc |
+| [03 · Thực hành tối ưu Snowflake](03-snowflake-best-practices.md) | Xem lượng dữ liệu quét, thời gian chạy và warehouse |
+| [04 · Snowflake lưu và truy vấn dữ liệu thế nào?](04-internals-of-snowflake.md) | Giải thích việc bỏ qua các cột và phân vùng không cần đọc |
+| [05 · Huấn luyện mô hình dự đoán](05-machine-learning-with-snowflake.md) | So sánh sai số và lưu mô hình |
+| [06 · Triển khai mô hình bằng FastAPI](06-deploying-a-machine-learning-model.md) | Gửi một yêu cầu dự đoán và đọc kết quả |
 
-## 1. Cấu trúc thư mục
+## Luồng dữ liệu và các tệp cần xem
 
-```text
-03-data-warehouse-snowflake/
-├── .env.example                 # Biến môi trường RustFS, Airflow, Snowflake (không hardcode credentials)
-├── docker-compose.yml           # Airflow (Webserver, Scheduler, Postgres) + RustFS + FastAPI ML
-├── Dockerfile                   # Custom Airflow image cài sẵn dlt, minio, snowflake-connector, duckdb, sklearn
-├── requirements.txt
-├── dags/
-│   ├── dag_01_ingest_yellow_2024_minio.py
-│   ├── dag_02_minio_to_snowflake_warehouse.py
-│   └── dag_03_train_tip_model.py
-├── scripts/
-│   ├── config.py                # Đọc cấu hình từ .env
-│   ├── ingest_dlt_minio.py      # Download Parquet -> Bronze -> Upload RustFS (raw/bronze/parquet) + dlt manifest
-│   ├── load_snowflake.py        # PUT lên Snowflake Stage -> COPY INTO STAGING -> CORE -> DATA_WAREHOUSE
-│   └── local_verify.py          # Kiểm tra kết quả homework local bằng DuckDB
-├── sql/
-│   ├── 01_snowflake_setup.sql   # Tạo Warehouse, Database, STAGING/CORE/DATA_WAREHOUSE, Stage
-│   ├── 02_snowflake_warehouse_demo.sql  # Tương đương big_query.sql (Stage, Non-clustered vs Clustered, Pruning)
-│   └── 03_snowflake_hw.sql      # Tương đương big_query_hw.sql & câu hỏi homework 2024
-├── ml/
-│   ├── train_tip_model.py       # Tương đương big_query_ml.sql (LinearRegression + Ridge tuning)
-│   └── serve_model.py           # FastAPI /health & /predict (thay TF Serving)
-└── tests/
-    └── test_pipeline.py
-```
+1. Python tải Parquet theo tháng. dlt lưu bản ghi theo dõi thời điểm và kết quả nạp. [Mã nạp dữ liệu](scripts/ingest_dlt_minio.py)
+2. RustFS giữ tệp dưới các tiền tố `raw/`, `bronze/` và `parquet/` trong bucket `nyc-taxi-lake`.
+3. Airflow tải đối tượng, dùng `PUT` để chuyển tệp vào Snowflake Internal Stage rồi `COPY INTO` bảng STAGING. [Mã nạp Snowflake](scripts/load_snowflake.py)
+4. Bảng CORE và DATA_WAREHOUSE phục vụ phép so sánh. Bài Spark ở [Module 6](../06-batch/13-spark-rustfs.md) dùng tệp Parquet của module này. Bài dbt ở [Module 4](../04-analytics-engineering/snowflake-power-bi.md) dùng bảng RAW do Module 2 nạp.
 
----
+## Chạy lần đầu
 
-## 2. Đường đi của một file Parquet
+Trong terminal Codespaces hoặc terminal trên máy chạy Docker, chuyển vào thư mục `03-data-warehouse-snowflake`. Tạo `.env` từ [tệp mẫu](.env.example) nếu chưa có. Bash dùng `cp -n .env.example .env`; PowerShell dùng `if (!(Test-Path .env)) { Copy-Item .env.example .env }`. Điền tài khoản, người dùng, role, warehouse và thông tin xác thực Snowflake. Đặt `TAXI_MONTHS=01` để thử một tháng.
 
-1. NYC TLC cung cấp file theo tháng. Python quản lý việc tải và dlt ghi manifest với tên file và thời điểm ingest.
-2. RustFS giữ file dưới các prefix `raw/`, `bronze/` và `parquet/` trong bucket `nyc-taxi-lake`.
-3. Task tải object từ RustFS, dùng `PUT` để ghi lên Snowflake Internal Stage rồi `COPY INTO` bảng STAGING.
-4. So sánh bảng CORE với bảng có clustering trong DATA_WAREHOUSE bằng Query Profile. Đối chiếu cùng dữ liệu và điều kiện lọc.
-5. Spark ở [Module 6](../06-batch/13-spark-rustfs.md) dùng prefix Parquet của module này. [Module 4](../04-analytics-engineering/snowflake-power-bi.md) có thực hành dbt và BI trên các bảng RAW của Module 2.
+Khi dùng cặp khóa trong Airflow, đặt tệp PEM trong `secrets/` và cấu hình đường dẫn bên trong container, ví dụ `SNOWFLAKE_PRIVATE_KEY_PATH=/opt/airflow/secrets/snowflake_key.p8`. Nếu chạy script trên host, dùng đường dẫn của host. [Cấu hình xác thực Snowflake](../02-workflow-orchestration-airflow/10-setup-minio-and-snowflake.md#xác-thực-cho-scheduler)
 
-## 3. Cách chạy
-
-### Bước 1: Cấu hình biến môi trường
-```bash
-cd 03-data-warehouse-snowflake
-cp .env.example .env
-# Điền account, user, role và thông tin xác thực. Đặt TAXI_MONTHS=01 để chạy thử.
-```
-Để dùng key pair trong Airflow, đặt key PEM trong `secrets/`, dùng `SNOWFLAKE_PRIVATE_KEY_PATH=/opt/airflow/secrets/snowflake_key.p8` và cấu hình passphrase nếu cần. Nếu gọi script từ terminal host, dùng đường dẫn host tới cùng file. Xem [cách đăng ký public key](../02-workflow-orchestration-airflow/10-setup-minio-and-snowflake.md#xác-thực-cho-scheduler).
-
-Các cổng host mặc định là 18080, 19000 và 19001. Trong Compose, task dùng `rustfs:9000`. Trong terminal host, Python đọc `S3_ENDPOINT=localhost:19000`. Khi dùng Codespaces, mở UI và Console từ tab **Ports**.
-
-RustFS dùng volume riêng `rustfs_data`. Nếu từng lưu dữ liệu trên volume MinIO của module này, nhập lại object qua giao thức S3 hoặc chạy lại ingestion. Hai server có định dạng dữ liệu nội bộ riêng.
-
-### Bước 2: Chạy bằng Docker Compose (Airflow + RustFS)
-```bash
+~~~bash
 docker compose config --quiet
 docker compose up -d --build --remove-orphans
-```
-- **Airflow UI**: http://localhost:18080 (`airflow` / `airflow`)
-- **RustFS Console**: http://localhost:19001 (`minioadmin` / `minioadmin`)
+docker compose ps
+~~~
 
-Trong Airflow UI, bật và trigger lần lượt 3 DAG:
-1. `01_ingest_yellow_2024_minio` — tải các tháng được đặt trong `TAXI_MONTHS` vào RustFS (`raw/`, `bronze/`, `parquet/`).
-2. `02_minio_to_snowflake_warehouse` — đẩy Parquet từ RustFS lên Snowflake (`STAGING` → `CORE` → `DATA_WAREHOUSE`).
-3. `03_train_tip_model` — train `tip_model.joblib`.
+| Dịch vụ | Cổng host mặc định | Tài khoản lab |
+| --- | --- | --- |
+| Airflow | 18080 | `airflow` / `airflow` |
+| Giao diện RustFS | 19001 | `minioadmin` / `minioadmin` |
+| API S3 của RustFS | 19000 | Dùng biến môi trường S3 trong `.env` |
 
-Để bật FastAPI ML Serving:
-```bash
-docker compose --profile ml up -d ml-api
-# Test API: http://localhost:8501/health
-```
+Trong Compose, task gọi RustFS qua `rustfs:9000`. Trong terminal host, Python mặc định dùng `localhost:19000`. Với Codespaces, mở tab **Ports** để vào giao diện. Các DAG còn dùng tên định danh chứa `minio`, vì đó là tên đã khai báo trong mã.
 
-### Bước 3: Chạy nhanh bằng Python CLI (không cần Docker)
-```bash
-# 1. Tải mẫu 1 tháng (01/2024) local + dlt audit (thêm --skip-minio nếu chưa bật RustFS)
+Trong Airflow, chạy lần lượt:
+
+1. `01_ingest_yellow_2024_minio` tải dữ liệu các tháng trong `TAXI_MONTHS`. Kiểm tra bucket và tệp Parquet.
+2. `02_minio_to_snowflake_warehouse` nạp tệp vào Snowflake. Kiểm tra bảng STAGING, CORE và DATA_WAREHOUSE.
+3. Tùy chọn, chạy `03_train_tip_model` và mở FastAPI bằng `docker compose --profile ml up -d ml-api`. Kiểm tra cổng 8501 và đường dẫn `/health`.
+
+## Kiểm tra từng bước
+
+| Tình huống | Kiểm tra đầu tiên |
+| --- | --- |
+| Có tệp local nhưng chưa có đối tượng RustFS | Kiểm tra biến `S3_*`, cổng và log tác vụ tải lên |
+| Có đối tượng nhưng bảng Snowflake trống | Xem tác vụ `PUT`/ `COPY INTO`, role và warehouse |
+| Số dòng CORE và DATA_WAREHOUSE khác nhau | Đối chiếu kỳ, tập tệp và câu SQL đã dùng để tạo bảng |
+| Truy vấn clustering chạy nhanh hơn | So thêm số phân vùng quét và lượng byte đọc với cùng điều kiện lọc |
+
+Truy vấn đối chứng nằm ở [tạo tài nguyên Snowflake](sql/01_snowflake_setup.sql), [phép thử kho dữ liệu](sql/02_snowflake_warehouse_demo.sql) và [bài kiểm tra số liệu](sql/03_snowflake_hw.sql). Các câu hỏi toàn bộ nửa đầu năm 2024 cần sáu tháng dữ liệu. Kết quả một tháng dùng để đối chiếu nguồn, tệp đã nạp và bảng cùng phạm vi.
+
+### Thử riêng script Python
+
+Tạo môi trường Python 3.11 và cài `requirements.txt`. Trong thư mục module:
+
+~~~bash
 python -m scripts.ingest_dlt_minio --dataset yellow --year 2024 --months 01 --skip-minio
-
-# 2. Kiểm tra số liệu homework local bằng DuckDB
 python -m scripts.local_verify
+~~~
 
-# 3. Load lên Snowflake (yêu cầu đã bật RustFS và điền .env)
-python -m scripts.load_snowflake --dataset yellow --year 2024
+Tham số `--skip-minio` chỉ dùng để kiểm tra bước tải và xử lý cục bộ. Muốn thử nối tới Snowflake, chạy nạp lại với RustFS đang mở và bỏ tham số đó, rồi dùng `python -m scripts.load_snowflake --dataset yellow --year 2024`. Có thể chạy kiểm thử bằng `python -m pytest -q tests`.
 
-# 4. Train model ML
-python -m ml.train_tip_model --source local
-```
-
----
-
-## 4. Cách kiểm tra kết quả tương đương Homework gốc
-
-1. **Chạy SQL đối chứng trên Snowflake**: Mở Snowflake Worksheet và chạy lần lượt [sql/01_snowflake_setup.sql](sql/01_snowflake_setup.sql), [sql/02_snowflake_warehouse_demo.sql](sql/02_snowflake_warehouse_demo.sql), và [sql/03_snowflake_hw.sql](sql/03_snowflake_hw.sql).
-2. **So sánh kết quả với BigQuery Homework (Yellow Taxi 2024-01..06)**:
-   - Tổng số dòng (`SELECT COUNT(*)`): **20,332,093** dòng (khi chạy đủ 6 tháng `01..06`).
-   - `COUNT(DISTINCT PULocationID)`: khớp giữa query trên `@TAXI_STAGE` và bảng `CORE.yellow_tripdata_2024_non_clustered`.
-   - Số chuyến có `fare_amount = 0`: **8,333** dòng (đủ 6 tháng).
-   - Hiệu quả pruning: so sánh `PARTITIONS_SCANNED` và `BYTES_SCANNED` trong `QUERY_HISTORY` giữa `CORE.yellow_tripdata_2024_non_clustered` và `DATA_WAREHOUSE.yellow_tripdata_2024_clustered`.
-3. **Chạy test tự động**:
-   ```bash
-   pytest -v tests/test_pipeline.py
-   ```
+[Tiếp theo: Biến đổi và kiểm thử bằng dbt](../04-analytics-engineering/README.md)

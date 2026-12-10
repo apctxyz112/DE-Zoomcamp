@@ -2,96 +2,21 @@
 prev_url: 10-sql-refresher.md
 next_url: 12-terraform-overview.md
 ---
-# Cleanup
+# 11 · Dừng lab và kiểm tra dữ liệu còn lại
 
-When you're done with the workshop, clean up Docker resources to free up disk space.
+Trong thư mục pipeline, chạy `docker compose ps` trước khi dừng. Nếu đã dùng `-p zoomcamp-m1`, các lệnh dưới đây cũng cần cùng tên project.
 
-
-## Stop All Running Containers
-
-```bash
-docker-compose down
-```
-
-## Remove Specific Containers
-
-```bash
-# List all containers
-docker ps -a
-
-# Remove specific container
-docker rm <container_id>
-
-# Remove all stopped containers
-docker container prune
-```
-
-## Remove Docker Images
-
-```bash
-# List all images
-docker images
-
-# Remove specific image
-docker rmi taxi_ingest:v001
-
-# Remove all unused images
-docker image prune -a
-```
-
-## Remove Docker Volumes
-
-```bash
-# List volumes
+~~~bash
+docker compose stop
+docker compose start
+docker compose down
 docker volume ls
+~~~
 
-# Remove specific volumes
-docker volume rm ny_taxi_postgres_data
-docker volume rm pgadmin_data
+`stop` dừng container nhưng giữ container. `down` gỡ container và mạng của project. Named volume vẫn còn sau `down`, vì vậy khi mở lại stack, bảng taxi có thể vẫn xuất hiện. Tùy chọn `down -v` xóa dữ liệu trong các volume của project, chỉ dùng khi bạn muốn làm lại lab từ đầu.
 
-# Remove all unused volumes
-docker volume prune
-```
+**Tự kiểm tra**
 
-## Remove Docker Networks
+Đếm số dòng trước khi dừng, mở stack lại và so kết quả. Dùng `docker system df` để xem dung lượng chiếm bởi image, container và volume nếu máy thiếu chỗ.
 
-```bash
-# List networks
-docker network ls
-
-# Remove specific network
-docker network rm pg-network
-
-# Remove all unused networks
-docker network prune
-```
-
-## Complete Cleanup
-
-Removes ALL Docker resources - use with caution!
-
-```bash
-# ⚠️ Warning: This removes ALL Docker resources!
-docker system prune -a --volumes
-```
-
-## Clean Up Local Files
-
-```bash
-# Remove parquet files
-rm *.parquet
-
-# Remove Python cache
-rm -rf __pycache__ .pytest_cache
-
-# Remove virtual environment (if using venv)
-rm -rf .venv
-```
-
----
-
-That's all for today. Happy learning! 🐳📊
-
-<!-- nav:start -->
-[← Previous: SQL Refresher](10-sql-refresher.md) · [Next: Terraform Overview →](12-terraform-overview.md)
-<!-- nav:end -->
+[Tiếp theo: Tổng quan Terraform](12-terraform-overview.md)

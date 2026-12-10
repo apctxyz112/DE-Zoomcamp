@@ -41,5 +41,5 @@ Tạo một ghi chú ngắn mô tả pipeline của bạn và đính kèm các k
 - **Tình huống ở doanh nghiệp:** giải thích bạn sẽ báo lỗi, chống chạy chồng và cấp credentials cho scheduler như thế nào khi pipeline chạy định kỳ.
 
 <!-- nav:start -->
-[← Bài 17](17-deploy-to-the-cloud.md) · [Về lộ trình](README.md)
+[← Tùy chọn triển khai Airflow lên đám mây](17-deploy-to-the-cloud.md) · [Module 2 · Workflow Orchestration với Airflow](README.md)
 <!-- nav:end -->

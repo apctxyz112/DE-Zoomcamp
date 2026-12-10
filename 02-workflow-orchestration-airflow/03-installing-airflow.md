@@ -96,5 +96,5 @@ Lúc này phải mở hoặc forward **18080 của host Docker**. Healthcheck tr
 [Docker Compose quickstart của Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/howto/docker-compose/index.html) · [GitHub Codespaces port forwarding](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)
 
 <!-- nav:start -->
-[← Bài 02](02-what-is-airflow.md) · [Thực hành Docker](docker-thuc-hanh.md) · [Bài 04 →](04-airflow-concepts.md)
+[← Apache Airflow chạy pipeline như thế nào?](02-what-is-airflow.md) · [Docker từ đầu qua Airflow, PostgreSQL và Codespaces](docker-thuc-hanh.md) · [Các khái niệm cốt lõi của Airflow →](04-airflow-concepts.md)
 <!-- nav:end -->

@@ -24,7 +24,9 @@ Nếu kết nối chưa được, xem `docker compose logs --tail=50 kafka`. Tro
 
 Broker trả về địa chỉ **advertised listener** để client tìm partition leader. Vì vậy, mở cổng thôi chưa đủ. Nếu producer nhận địa chỉ `kafka:29092` từ bên ngoài network Docker, DNS của host có thể không phân giải được. Khi đổi `KAFKA_HOST_PORT`, cập nhật `KAFKA_BOOTSTRAP_SERVERS` của producer/consumer trên host. Listener nội bộ giữ nguyên.
 
-**Tự kiểm tra:** ghi topic, partition count và leader từ lệnh `--describe`. Đến bài producer, theo dõi số lượng bản ghi gửi thành công. Mở [nhánh Flink → RustFS](kafka-flink-rustfs.md) sau khi đã xem một consumer đọc topic.
+**Tự kiểm tra**
+
+ghi topic, partition count và leader từ lệnh `--describe`. Đến bài producer, theo dõi số lượng bản ghi gửi thành công. Mở [nhánh Flink → RustFS](kafka-flink-rustfs.md) sau khi đã xem một consumer đọc topic.
 
 [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/)
 

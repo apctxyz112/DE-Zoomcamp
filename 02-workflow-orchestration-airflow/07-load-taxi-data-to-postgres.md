@@ -2,7 +2,7 @@
 prev_url: 06-getting-started-pipeline.md
 next_url: 08-scheduling-and-backfills.md
 ---
-# Bài 07: Local DB — Load Taxi Data to Postgres
+# Bài 07 · Nạp dữ liệu taxi vào PostgreSQL
 
 ## 1. Mục tiêu bài học
 Trong bài này, bạn sẽ xây dựng một pipeline **ETL cục bộ** hoàn chỉnh để tải dữ liệu **Yellow Taxi** và **Green Taxi** của NYC TLC, giải nén, nạp vào **PostgreSQL (`ny-taxi-postgres`)** bằng kỹ thuật `COPY` tốc độ cao và hợp nhất dữ liệu chống trùng lặp (**Idempotency**) bằng `MERGE INTO`.
@@ -89,5 +89,5 @@ Hoàn thành run đầu, ghi số dòng rồi trigger lần nữa với cùng Pa
 **Đọc ranh giới transaction:** COPY đọc cột theo thứ tự. Thứ tự cột trong schema phải khớp header CSV. File nằm ở scheduler nên `COPY FROM STDIN` đọc qua kết nối thay vì yêu cầu máy DB thấy đường dẫn CSV. `TRUNCATE` staging, COPY, tính khóa và MERGE nằm trong một transaction. File tạm mỗi lần tải có thư mục riêng. Nếu task nạp chưa xanh, file có thể vẫn còn để phục vụ retry. Công thức MD5 là khóa học tập từ các thuộc tính chuyến đi. Hai chuyến độc lập có thể trùng bộ thuộc tính, nên khóa này cần được đánh giá trước khi dùng cho dữ liệu thật. Staging loại các dòng trùng khóa của nguồn trước khi merge.
 
 <!-- nav:start -->
-[← Trước: Getting Started Pipeline](06-getting-started-pipeline.md) · [Tiếp theo: Local DB: Learn Scheduling and Backfills →](08-scheduling-and-backfills.md)
+[← Pipeline đầu tiên với REST API, Python và DuckDB](06-getting-started-pipeline.md) · [Lập lịch, thử lại và nạp bù PostgreSQL →](08-scheduling-and-backfills.md)
 <!-- nav:end -->

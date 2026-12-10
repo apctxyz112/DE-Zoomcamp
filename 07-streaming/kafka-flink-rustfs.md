@@ -33,3 +33,16 @@ Job đọc topic từ offset sớm nhất và ghi vào `raw/stream/rides/lab-01/
 Dừng một job bằng `docker compose exec jobmanager ./bin/flink cancel <JOB_ID>`. Dừng stack bằng `docker compose down`. Named volume của Kafka giữ log sự kiện khi chỉ gỡ container; PostgreSQL JDBC của workshop là bước thực hành riêng.
 
 [Kafka Docker](https://kafka.apache.org/41/getting-started/docker/) · [Flink FileSystem connector](https://nightlies.apache.org/flink/flink-docs-release-2.2/docs/connectors/table/filesystem/)
+
+## Nghiệm thu một lần chạy
+
+Ghi lại bốn bằng chứng cùng một run label: bản ghi mẫu của Kafka hoặc log producer, trạng thái checkpoint trong Flink, tên tệp đã hoàn tất trong RustFS và số dòng mà Spark đọc.
+
+| Hiện tượng | Kiểm tra theo thứ tự |
+| --- | --- |
+| Producer gửi được nhưng UI không có job | Job đã được submit và JobManager đã nhận chưa? |
+| Job chạy nhưng không thấy dữ liệu | Topic đã có dữ liệu chưa, listener nội bộ có đúng và offset ban đầu ở đâu? |
+| RustFS báo lỗi xác thực | Kiểm tra endpoint, credential và quyền ghi bucket từ TaskManager |
+| Có tệp nhưng dữ liệu tăng khi thử lại | So run label và chế độ đọc offset, tránh đọc đồng thời hai bản phát lại |
+
+Nếu đích cuối là tổng doanh thu, dùng Spark đọc đúng prefix của một run và đối chiếu với sự kiện nguồn trước khi đưa vào Snowflake.

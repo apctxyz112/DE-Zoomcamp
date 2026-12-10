@@ -1,51 +1,31 @@
-# Batch Processing với Spark và RustFS
+# Module 06 · Xử lý theo lô với Apache Spark
 
-## Units
+**Kết quả**
 
-1. [Introduction to Batch Processing](01-introduction-to-batch-processing.md) - Define batch processing, contrast it with streaming, and see where Spark fits among batch tools.
-2. [Introduction to Spark](02-introduction-to-spark.md) - Explain what Spark is, which languages it supports, and when to use it instead of SQL on a data lake.
-3. [Installing Spark](03-installing-spark.md) - Install Java and Spark on a Linux machine, then run spark-shell and PySpark with a local SparkSession.
-4. [First Look at Spark/PySpark](04-first-look-at-spark.md) - Read a large CSV with an explicit schema, repartition it, and write it as parquet while watching the Spark UI.
-5. [Spark DataFrames](05-spark-dataframes.md) - Work with Spark DataFrames, including parquet schemas, select and filter, lazy transformations versus actions, and UDFs.
-6. [Preparing Yellow and Green Taxi Data](06-preparing-taxi-data.md) - Prepare yellow and green taxi CSVs for 2020 and 2021 by downloading them and rewriting them as typed parquet.
-7. [SQL with Spark](07-sql-with-spark.md) - Combine green and yellow taxi data in Spark, register it as a temp table, and run the revenue report in Spark SQL.
-8. [Anatomy of a Spark Cluster](08-anatomy-of-a-spark-cluster.md) - Describe the parts of a Spark cluster, including the driver, master, and executors, and why HDFS became less common.
-9. [GroupBy in Spark](09-groupby-in-spark.md) - Trace how Spark executes a GROUP BY in two stages, with a per-partition aggregate and a reshuffle by key.
-10. [Joins in Spark](10-joins-in-spark.md) - Compare sort merge joins for two large tables with broadcast joins for a large table and a small lookup table.
-11. [Operations on Spark RDDs](11-operations-on-spark-rdds.md) - Rebuild the green revenue query with RDD filter, map, and reduceByKey, then convert the result back to a DataFrame.
-12. [Spark RDD mapPartition](12-spark-rdd-mappartition.md) - Use mapPartitions to apply a model to each partition of a taxi dataset as a pandas DataFrame.
-13. [Đọc và ghi Parquet trong RustFS](13-spark-rustfs.md) · Chạy Spark với Hadoop S3A trên dữ liệu Module 3.
-14. [Creating a Local Spark Cluster](14-creating-a-local-spark-cluster.md) - Run a standalone Spark cluster with a master and worker, convert the notebook to a script, and submit it with spark-submit.
-15. [Nạp kết quả Spark vào Snowflake](16-spark-output-snowflake.md) · Đưa part Parquet vào Internal Stage, COPY và đối chiếu SQL.
+đọc một tháng Taxi từ RustFS bằng Spark, tổng hợp theo ngày và điểm đón, ghi lại Parquet rồi đối chiếu với Snowflake. Các bài đầu dùng dữ liệu mẫu nhỏ để quan sát kế hoạch và shuffle trước khi truy cập kho.
 
-Units 11 and 12 cover RDDs, which the module marks optional, as is the taxi-data
-preparation in unit 6 and the guided Linux install in unit 3.
+## Danh sách bài học
 
-## Thực hành cuối module
+1. [Xử lý dữ liệu theo lô](01-introduction-to-batch-processing.md)
+2. [Apache Spark giải quyết bài toán gì?](02-introduction-to-spark.md)
+3. [Cài Spark và chạy phép thử đầu tiên](03-installing-spark.md)
+4. [Tạo SparkSession, đọc dữ liệu và xem kế hoạch](04-first-look-at-spark.md)
+5. [Chọn cột, lọc và biến đổi DataFrame](05-spark-dataframes.md)
+6. [Chuẩn bị dữ liệu Yellow và Green Taxi](06-preparing-taxi-data.md)
+7. [Truy vấn Spark SQL](07-sql-with-spark.md)
+8. [Driver, executor và các giai đoạn xử lý](08-anatomy-of-a-spark-cluster.md)
+9. [Tổng hợp theo nhóm và chi phí shuffle](09-groupby-in-spark.md)
+10. [Nối bảng chuyến với bảng khu vực](10-joins-in-spark.md)
+11. [Xử lý dữ liệu với RDD](11-operations-on-spark-rdds.md)
+12. [Dùng mapPartitions để xử lý nhiều dòng một lần](12-spark-rdd-mappartition.md)
+13. [Spark đọc và ghi Parquet trong RustFS](13-spark-rustfs.md)
+14. [Chạy thử Spark với master và worker local](14-creating-a-local-spark-cluster.md)
+15. [Đưa kết quả Spark vào Snowflake](16-spark-output-snowflake.md)
 
-Chạy [Spark với RustFS](13-spark-rustfs.md), sau đó đối chiếu tổng với [bảng Snowflake](16-spark-output-snowflake.md).
+## Cách học
 
+Bắt đầu bằng [cài Spark](03-installing-spark.md). Chạy Spark local để đọc DataFrame và SQL. Hai bài RDD và bài cụm standalone có thể học sau khi đã chạy được [Spark với RustFS](13-spark-rustfs.md). Bài S3A dùng kho của Module 3.
 
-# Community notes
+**Bài thực hành cuối:** So tổng theo ngày của đầu ra Spark với bảng Snowflake. Ghi lại input, phiên bản output và truy vấn kiểm tra để một người khác có thể lặp lại.
 
-<details>
-<summary>Did you take notes? You can share them here</summary>
-
-* [Notes by Alvaro Navas](https://github.com/ziritrion/dataeng-zoomcamp/blob/main/notes/5_batch_processing.md)
-* [Sandy's DE Learning Blog](https://learningdataengineering540969211.wordpress.com/2022/02/24/week-5-de-zoomcamp-5-2-1-installing-spark-on-linux/)
-* [Notes by Alain Boisvert](https://github.com/boisalai/de-zoomcamp-2023/blob/main/week5.md)
-* [Alternative : Using docker-compose to launch spark by rafik](https://gist.github.com/rafik-rahoui/f98df941c4ccced9c46e9ccbdef63a03) 
-* [Marcos Torregrosa's blog (spanish)](https://www.n4gash.com/2023/data-engineering-zoomcamp-semana-5-batch-spark)
-* [Notes by Victor Padilha](https://github.com/padilha/de-zoomcamp/tree/master/week5)
-* [Notes by Oscar Garcia](https://github.com/ozkary/Data-Engineering-Bootcamp/tree/main/Step5-Batch-Processing)
-* [Notes by HongWei](https://github.com/hwchua0209/data-engineering-zoomcamp-submission/blob/main/05-batch-processing/README.md)
-* [2024 videos transcript](https://drive.google.com/drive/folders/1XMmP4H5AMm1qCfMFxc_hqaPGw31KIVcb?usp=drive_link) by Maria Fisher 
-* [2025 Notes by Manuel Guerra](https://github.com/ManuelGuerra1987/data-engineering-zoomcamp-notes/blob/main/5_Batch-Processing-Spark/README.md)
-* [2025 Notes by Gabi Fonseca](https://github.com/fonsecagabriella/data_engineering/blob/main/05_batch_processing/00_notes.md)
-* [2025 Notes on Installing Spark on MacOS (with Anaconda + brew) by Gabi Fonseca](https://github.com/fonsecagabriella/data_engineering/blob/main/05_batch_processing/01_env_setup.md)
-* [2025 Notes by Daniel Lachner](https://github.com/mossdet/dlp_data_eng/blob/main/Notes/05_01_Batch_Processing_Spark_GCP.pdf)
-* [2026 Notes by Ajay Katte](https://github.com/mushroomsandchai/dtdez/tree/main/06_batch_processing/notes)
-* [2026 Video PySpark installation on Windows (no pip install) by khanh](https://www.youtube.com/watch?v=8OYBW4Lwu60)
-* Add your notes here (above this line)
-
-</details>
+[Mã Spark](code/) · [Sang Module 7](../07-streaming/README.md)

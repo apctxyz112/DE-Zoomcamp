@@ -1,7 +1,7 @@
 schema_version: 2
 content_id: 27aa2036-cc0c-4b14-a7d6-14d944b6ce64
-title: "Data Platforms"
-summary: "Run an end-to-end NYC Taxi reporting pipeline with Airflow, RustFS, Snowflake, dbt, and Power BI."
+title: "Vận hành pipeline báo cáo đầu cuối"
+summary: "Điều phối nạp dữ liệu taxi, chờ model dbt và xác nhận có dữ liệu báo cáo."
 units:
-  - title: "Operate the NYC Taxi reporting pipeline"
+  - title: "Vận hành pipeline báo cáo Taxi"
     path: README.md

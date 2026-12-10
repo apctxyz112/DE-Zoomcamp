@@ -2,7 +2,7 @@
 prev_url: 13-why-ai-for-workflows.md
 next_url: 15-ai-assisted-airflow-development.md
 ---
-# Bài 14: Context Engineering with ChatGPT
+# Bài 14 · Cung cấp ngữ cảnh cho ChatGPT
 
 ## 1. Context Engineering là gì?
 
@@ -53,5 +53,5 @@ Kết quả: số dòng bảng chính giữ nguyên sau lần thứ hai. Nêu gi
 Chạy cùng bài toán với một prompt chỉ có một câu, rồi so hai kết quả dựa trên dấu hiệu kiểm chứng: import tồn tại, DAG ID trùng với repo, XCom thực sự là path, SQL dùng đúng bảng và filename. Chỉ gửi file cấu hình mẫu hoặc biến đã che giá trị bí mật.
 
 <!-- nav:start -->
-[← Trước: Introduction: Why AI for Workflows?](13-why-ai-for-workflows.md) · [Tiếp theo: AI-Assisted Airflow DAG Development →](15-ai-assisted-airflow-development.md)
+[← Khi nào AI có ích cho quy trình dữ liệu?](13-why-ai-for-workflows.md) · [Dùng AI hỗ trợ viết DAG Airflow →](15-ai-assisted-airflow-development.md)
 <!-- nav:end -->

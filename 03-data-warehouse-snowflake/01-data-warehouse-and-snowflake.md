@@ -4,7 +4,7 @@ video_duration_seconds: 1384
 prev_url: ../02-workflow-orchestration-airflow/18-additional-resources.md
 next_url: 02-micro-partitions-vs-clustering.md
 ---
-# Bài 01: Data Warehouse và Snowflake
+# Bài 01 · Kho dữ liệu với Snowflake
 
 Trong bài học này, chúng ta đi sâu vào bản chất của Data Warehouse và sử dụng **Snowflake** (thay cho Google BigQuery) kết hợp với **RustFS** (thay cho Google Cloud Storage) và **Airflow + dlt**. Bạn sẽ nắm vững:
 - Sự khác biệt cốt lõi giữa **OLTP** và **OLAP**
@@ -39,7 +39,7 @@ Hệ quản trị cơ sở dữ liệu được chia làm hai nhóm chính tùy 
 
 ---
 
-## 2. Data Warehouse là gì?
+## 2. Kho dữ liệu là gì?
 
 **Data Warehouse** là một giải pháp OLAP trung tâm dùng cho báo cáo và phân tích dữ liệu toàn doanh nghiệp.
 
@@ -168,5 +168,5 @@ Trong bản gốc BigQuery (tập 2019–2020), query không partition quét `1.
 - [dags/dag_01_ingest_yellow_2024_minio.py](dags/dag_01_ingest_yellow_2024_minio.py) & [dags/dag_02_minio_to_snowflake_warehouse.py](dags/dag_02_minio_to_snowflake_warehouse.py): Pipeline Airflow tự động hóa toàn bộ quy trình trên.
 
 <!-- nav:start -->
-[← Trước: Additional Resources (Module 02)](../02-workflow-orchestration-airflow/18-additional-resources.md) · [Tiếp theo: Micro-partitions vs Clustering →](02-micro-partitions-vs-clustering.md)
+[← Gỡ lỗi, tài liệu và bài tổng kết](../02-workflow-orchestration-airflow/18-additional-resources.md) · [Phân vùng vi mô và clustering →](02-micro-partitions-vs-clustering.md)
 <!-- nav:end -->

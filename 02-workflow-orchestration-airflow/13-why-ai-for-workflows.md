@@ -2,9 +2,9 @@
 prev_url: 12-schedule-and-backfill-full-dataset.md
 next_url: 14-context-engineering-with-chatgpt.md
 ---
-# Bài 13: Introduction — Why AI for Workflows?
+# Bài 13 · Khi nào AI có ích cho quy trình dữ liệu?
 
-## 1. Tại sao Data Engineer cần biết cách dùng AI cho Workflow?
+## 1. Kỹ sư dữ liệu có thể dùng AI ở bước nào?
 
 Trong công việc hàng ngày, một Data Engineer thường tốn nhiều thời gian cho các tác vụ lặp đi lặp lại:
 - Viết code boilerplate cho Airflow DAG (`default_args`, `Params`, `retries`, `logging`).
@@ -37,5 +37,5 @@ Yêu cầu AI mô tả DAG gồm extract, load và SQL check. Đọc kết quả
 **Đầu ra:** Một sơ đồ task, mỗi task có đầu vào/đầu ra và một tình huống lỗi có thể kiểm chứng. Đọc tiếp bài 14 để cung cấp đúng ngữ cảnh cho ví dụ này.
 
 <!-- nav:start -->
-[← Trước: ELT Workflow: Schedule, Backfill & dbt](12-schedule-and-backfill-full-dataset.md) · [Tiếp theo: Context Engineering with ChatGPT →](14-context-engineering-with-chatgpt.md)
+[← Lập lịch, nạp bù và biến đổi bằng dbt](12-schedule-and-backfill-full-dataset.md) · [Cung cấp ngữ cảnh cho ChatGPT →](14-context-engineering-with-chatgpt.md)
 <!-- nav:end -->

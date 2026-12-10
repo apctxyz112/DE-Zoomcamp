@@ -38,3 +38,9 @@ Kỳ vọng có dòng cho mỗi loại taxi đã nạp. Trong Power BI dùng Sno
 - Tạo worksheet đối chiếu số dòng theo file và xuất bằng chứng ở ba nơi: object key trong RustFS, số dòng RAW và số liệu mart.
 
 [Mã DAG](../02-workflow-orchestration-airflow/dags/dag_13_platform_reporting.py) · [Vận hành Airflow](../02-workflow-orchestration-airflow/airflow-thuc-hanh.md)
+
+## 4. Kiểm tra một lần chạy lại
+
+Ghi lại năm, tháng, số dòng RAW và tổng doanh thu ở mart. Kích hoạt lại DAG với cùng năm/tháng và một run mới. Đối chiếu số dòng trước/sau và mở lần chạy dbt liên quan để xem test. Nếu dữ liệu thay đổi thật ở nguồn, lưu lại khác biệt thay vì kết luận pipeline sinh trùng.
+
+Thử tình huống lỗi có kiểm soát trên môi trường học: chọn một tham số tháng ngoài phạm vi, xác nhận giao diện từ chối hoặc bước đầu báo lỗi, rồi chạy lại với tham số hợp lệ. Khi một run con đã tạo, hãy xem log của run con trước khi quyết định xóa trạng thái hoặc gửi một run mới.

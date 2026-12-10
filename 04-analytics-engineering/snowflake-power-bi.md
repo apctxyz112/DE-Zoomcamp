@@ -59,6 +59,8 @@ GROUP BY revenue_month, service_type
 ORDER BY revenue_month, service_type;
 ```
 
-**Tự kiểm tra:** phiên import là ảnh chụp dữ liệu tại lúc refresh. Sau một lần nạp bù và chạy lại dbt, refresh báo cáo và so số liệu của đúng một tháng trước/sau.
+**Tự kiểm tra**
+
+phiên import là ảnh chụp dữ liệu tại lúc refresh. Sau một lần nạp bù và chạy lại dbt, refresh báo cáo và so số liệu của đúng một tháng trước/sau.
 
 [Snowflake connector của Power BI](https://learn.microsoft.com/en-us/power-query/connectors/snowflake)

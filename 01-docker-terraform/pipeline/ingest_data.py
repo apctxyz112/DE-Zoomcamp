@@ -32,21 +32,21 @@ parse_dates = [
 
 
 @click.command()
-@click.option('--pg-user', default='root', help='PostgreSQL user')
-@click.option('--pg-pass', default='root', help='PostgreSQL password')
-@click.option('--pg-host', default='localhost', help='PostgreSQL host')
-@click.option('--pg-port', default=5432, type=int, help='PostgreSQL port')
-@click.option('--pg-db', default='ny_taxi', help='PostgreSQL database name')
-@click.option('--year', default=2021, type=int, help='Year of the data')
-@click.option('--month', default=1, type=int, help='Month of the data')
-@click.option('--target-table', default='yellow_taxi_data', help='Target table name')
-@click.option('--chunksize', default=100000, type=int, help='Chunk size for reading CSV')
+@click.option('--pg-user', default='root', help='Tên người dùng PostgreSQL')
+@click.option('--pg-pass', default='root', help='Mật khẩu PostgreSQL')
+@click.option('--pg-host', default='localhost', help='Máy chủ PostgreSQL')
+@click.option('--pg-port', default=5432, type=int, help='Cổng PostgreSQL')
+@click.option('--pg-db', default='ny_taxi', help='Tên cơ sở dữ liệu PostgreSQL')
+@click.option('--year', default=2021, type=int, help='Năm dữ liệu')
+@click.option('--month', default=1, type=int, help='Tháng dữ liệu')
+@click.option('--target-table', default='yellow_taxi_data', help='Tên bảng đích')
+@click.option('--chunksize', default=100000, type=int, help='Số dòng mỗi lô khi đọc CSV')
 def run(pg_user, pg_pass, pg_host, pg_port, pg_db, year, month, target_table, chunksize):
-    """Ingest NYC taxi data into PostgreSQL database."""
+    """Nạp dữ liệu NYC Taxi vào PostgreSQL."""
     prefix = 'https://github.com/DataTalksClub/nyc-tlc-data/releases/download/yellow'
     url = f'{prefix}/yellow_tripdata_{year}-{month:02d}.csv.gz'
 
-    engine = create_engine(f'postgresql+psycopg://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}')
+    engine = create_engine(f'postgresql+psycopg2://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}')
 
     df_iter = pd.read_csv(
         url,
