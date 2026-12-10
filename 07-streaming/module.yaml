@@ -3,6 +3,8 @@ content_id: 0fb59d16-56e8-4c97-a433-1ff6e90c0cf7
 title: "Xử lý luồng với Kafka, Flink và RustFS"
 summary: "Phát và đọc sự kiện, tổng hợp theo cửa sổ và lưu dữ liệu thô."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - content_id: 1f2dafad-c69f-4177-be26-1a7b7363ccb3
     title: "Làm quen với xử lý luồng bằng Kafka và Flink"
     path: 01-introduction.md

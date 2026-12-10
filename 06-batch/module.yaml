@@ -3,6 +3,8 @@ content_id: 298d9162-f7db-448a-b606-c477902a0503
 title: "Xử lý theo lô với Apache Spark"
 summary: "Dùng PySpark và Spark SQL để xử lý tệp, ghi Parquet vào RustFS rồi nạp kết quả vào Snowflake."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - content_id: b752089b-6bf1-472a-a043-01dfe45a9c95
     title: "Xử lý dữ liệu theo lô"
     path: 01-introduction-to-batch-processing.md

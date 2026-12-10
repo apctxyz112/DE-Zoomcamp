@@ -1,5 +1,7 @@
 # Module 01 · Docker, PostgreSQL và Terraform
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 **Kết quả**
 
 chạy được PostgreSQL, nạp một tháng dữ liệu Taxi và kiểm tra bằng SQL. Bạn sẽ lần lượt chạy Python trên máy chủ Docker, đóng gói vào image rồi thử kết nối từ mạng Compose. Phần cuối giới thiệu cách tạo kho RustFS thử nghiệm bằng Terraform.

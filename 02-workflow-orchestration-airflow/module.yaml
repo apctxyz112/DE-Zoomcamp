@@ -2,6 +2,8 @@ schema_version: 2
 title: "Điều phối quy trình với Apache Airflow"
 summary: "Viết DAG Python, đọc log, thử lại, lập lịch và nạp bù dữ liệu taxi."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - title: "Điều phối quy trình dữ liệu là gì?"
     path: 01-what-is-workflow-orchestration.md
   - title: "Apache Airflow chạy pipeline như thế nào?"

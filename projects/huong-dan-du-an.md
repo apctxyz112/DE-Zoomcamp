@@ -26,3 +26,16 @@
 | dbt tests và Power BI | Chỉ số cuối có khớp SQL, chạy lại có thay đổi ngoài dự kiến không? |
 
 [Sổ tay Power BI](../04-analytics-engineering/snowflake-power-bi.md) · [Bài Spark vào Snowflake](../06-batch/16-spark-output-snowflake.md)
+
+## Minh chứng tối thiểu cho một dự án chạy lại được
+
+| Cần ghi trong README dự án | Ví dụ |
+| --- | --- |
+| Cách chạy từ một bản clone mới | Lệnh, biến cần đặt, thư mục chạy và file đầu vào mẫu |
+| Phạm vi và grain | Green tháng 01/2020, một chuyến trên mỗi dòng RAW |
+| Dấu hiệu hoàn tất | Object key, mã run, số hàng và truy vấn đối chứng |
+| Cách nạp lại | Chạy hai lần cùng bộ tham số rồi so số dòng và khoá |
+| Một lỗi đã thử | Nguồn không tồn tại, sai cổng hoặc test dbt thất bại, kèm cách khoanh vùng |
+| Ảnh báo cáo và truy vấn kiểm chứng | Cùng tháng, cùng loại xe và cùng khu vực |
+
+Làm theo một nhánh end-to-end trước khi mở rộng. Với nhánh theo lô, dùng [Airflow local](../02-workflow-orchestration-airflow/tu-hoc.md), [Snowflake](../03-data-warehouse-snowflake/tu-hoc.md) rồi [dbt và Power BI](../04-analytics-engineering/tu-hoc.md). Với nhánh luồng, dùng [Kafka/Flink](../07-streaming/tu-hoc.md) và [Spark](../06-batch/tu-hoc.md) để chuyển raw JSON thành Parquet trước khi đưa vào kho.

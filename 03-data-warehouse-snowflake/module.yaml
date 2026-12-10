@@ -2,6 +2,8 @@ schema_version: 2
 title: "Kho dữ liệu với RustFS và Snowflake"
 summary: "Nạp Parquet, xem cách Snowflake lưu và quét dữ liệu, thử mô hình dự đoán."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - title: "Kho dữ liệu với Snowflake"
     path: 01-data-warehouse-and-snowflake.md
   - title: "Phân vùng vi mô và clustering"

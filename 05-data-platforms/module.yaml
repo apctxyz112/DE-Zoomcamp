@@ -3,5 +3,7 @@ content_id: 27aa2036-cc0c-4b14-a7d6-14d944b6ce64
 title: "Vận hành pipeline báo cáo đầu cuối"
 summary: "Điều phối nạp dữ liệu taxi, chờ model dbt và xác nhận có dữ liệu báo cáo."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - title: "Vận hành pipeline báo cáo Taxi"
     path: README.md

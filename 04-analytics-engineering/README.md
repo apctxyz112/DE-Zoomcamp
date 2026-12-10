@@ -1,5 +1,7 @@
 # Module 04 · Biến đổi và kiểm thử dữ liệu với dbt
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 **Kết quả**
 
 dựng mô hình staging, fact và mart trên Snowflake, chạy test với dbt Core, rồi tạo biểu đồ doanh thu trong Power BI. Hai bảng Green và Yellow lấy từ vùng RAW của Module 2.

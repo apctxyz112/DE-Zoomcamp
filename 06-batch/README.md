@@ -1,5 +1,7 @@
 # Module 06 · Xử lý theo lô với Apache Spark
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 **Kết quả**
 
 đọc một tháng Taxi từ RustFS bằng Spark, tổng hợp theo ngày và điểm đón, ghi lại Parquet rồi đối chiếu với Snowflake. Các bài đầu dùng dữ liệu mẫu nhỏ để quan sát kế hoạch và shuffle trước khi truy cập kho.

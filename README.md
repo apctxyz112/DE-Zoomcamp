@@ -1,21 +1,28 @@
 # Data Engineering Zoomcamp · Lộ trình thực hành bằng tiếng Việt
 
-Từ một tệp dữ liệu taxi, bạn sẽ xây dựng pipeline có thể nạp dữ liệu, chạy lại khi lỗi, xử lý lịch sử và đưa số liệu đã kiểm tra lên Power BI. Mỗi module có bài đọc, thao tác thực hành và dấu hiệu để tự kiểm chứng kết quả.
+Từ một tệp dữ liệu taxi, bạn sẽ xây dựng pipeline có thể nạp dữ liệu, chạy lại khi lỗi, xử lý lịch sử và đưa số liệu đã kiểm tra lên Power BI. Mỗi module có tài liệu tự học tiếng Việt gồm kiến thức nền, bài thực hành, câu hỏi có đáp án và cách gỡ lỗi. Bạn có thể hoàn thành toàn bộ lộ trình chỉ với nội dung trong repo.
 
-**Nếu mới bắt đầu, hãy làm [Module 1](01-docker-terraform/README.md) trước.** Bạn chỉ cần kiến thức Python và SQL cơ bản. Những bài đầu chạy bằng Docker và PostgreSQL. Tài khoản Snowflake chỉ cần khi đến phần kho dữ liệu, còn Power BI Desktop dùng ở phần báo cáo.
+**Nếu mới bắt đầu, hãy đọc [tài liệu tự học Module 1](01-docker-terraform/tu-hoc.md) trước.** Bạn chỉ cần kiến thức Python và SQL cơ bản. Những bài đầu chạy bằng Docker và PostgreSQL. Tài khoản Snowflake chỉ cần khi đến phần kho dữ liệu, còn Power BI Desktop dùng ở phần báo cáo.
 
 ## Lộ trình học theo thứ tự
 
-| Module | Bạn sẽ làm gì? | Kết quả cần kiểm tra |
+| Tài liệu tự học | Bạn sẽ làm gì? | Kết quả cần kiểm tra |
 | --- | --- | --- |
-| [01 · Docker, PostgreSQL và Terraform](01-docker-terraform/README.md) | Đóng gói script Python, chạy PostgreSQL và pgAdmin, tạo một kho RustFS bằng Terraform | Truy vấn được bảng taxi và giải thích đường đi từ container đến cơ sở dữ liệu |
-| [02 · Điều phối với Airflow](02-workflow-orchestration-airflow/README.md) | Viết DAG, đọc log, cấu hình retry và nạp bù một tháng dữ liệu | Chạy xanh trong Airflow và SQL xác nhận lần nạp lại không tăng số dòng |
-| [03 · Kho dữ liệu với Snowflake](03-data-warehouse-snowflake/README.md) | Giữ Parquet trong RustFS, dùng Internal Stage để nạp vào Snowflake và so sánh chi phí quét | Kiểm tra được tệp trên kho, số dòng trong bảng và thông tin trong Query Profile |
-| [04 · Biến đổi và kiểm thử dữ liệu với dbt](04-analytics-engineering/README.md) | Dựng staging, intermediate, marts rồi kết nối Power BI | dbt báo kết quả kiểm thử và số liệu dashboard khớp với SQL |
-| [05 · Vận hành pipeline báo cáo](05-data-platforms/README.md) | Điều phối hai nguồn taxi và chờ dbt chạy xong trước khi công bố mart | Theo dõi được run chính, run con và lỗi ở từng bước |
-| [06 · Xử lý theo lô với Spark](06-batch/README.md) | Đọc dữ liệu từ RustFS, nhóm theo ngày/điểm đón, ghi Parquet và nạp kết quả vào Snowflake | Đối chiếu số lượt chuyến và tổng tiền theo ngày |
-| [07 · Xử lý luồng với Kafka và Flink](07-streaming/README.md) | Gửi sự kiện, đọc Kafka, xử lý theo cửa sổ thời gian và lưu raw vào RustFS | Quan sát offset, checkpoint và tệp dữ liệu sau khi ghi |
+| [01 · Docker, PostgreSQL và Terraform](01-docker-terraform/tu-hoc.md) | Đóng gói script Python, chạy PostgreSQL và pgAdmin, tạo một kho RustFS bằng Terraform | Truy vấn được bảng taxi và giải thích đường đi từ container đến cơ sở dữ liệu |
+| [02 · Điều phối với Airflow](02-workflow-orchestration-airflow/tu-hoc.md) | Viết DAG, đọc log, cấu hình retry và nạp bù một tháng dữ liệu | Chạy xanh trong Airflow và SQL xác nhận lần nạp lại không tăng số dòng |
+| [03 · Kho dữ liệu với Snowflake](03-data-warehouse-snowflake/tu-hoc.md) | Giữ Parquet trong RustFS, dùng Internal Stage để nạp vào Snowflake và so sánh chi phí quét | Kiểm tra được tệp trên kho, số dòng trong bảng và thông tin trong Query Profile |
+| [04 · Biến đổi và kiểm thử dữ liệu với dbt](04-analytics-engineering/tu-hoc.md) | Dựng staging, intermediate, marts rồi kết nối Power BI | dbt báo kết quả kiểm thử và số liệu dashboard khớp với SQL |
+| [05 · Vận hành pipeline báo cáo](05-data-platforms/tu-hoc.md) | Điều phối hai nguồn taxi và chờ dbt chạy xong trước khi công bố mart | Theo dõi được run chính, run con và lỗi ở từng bước |
+| [06 · Xử lý theo lô với Spark](06-batch/tu-hoc.md) | Đọc dữ liệu từ RustFS, nhóm theo ngày/điểm đón, ghi Parquet và nạp kết quả vào Snowflake | Đối chiếu số lượt chuyến và tổng tiền theo ngày |
+| [07 · Xử lý luồng với Kafka và Flink](07-streaming/tu-hoc.md) | Gửi sự kiện, đọc Kafka, xử lý theo cửa sổ thời gian và lưu raw vào RustFS | Quan sát offset, checkpoint và tệp dữ liệu sau khi ghi |
 | [Dự án cuối khóa](projects/huong-dan-du-an.md) | Tự chọn bài toán theo lô hoặc theo luồng rồi xây dashboard | Có mã chạy lại được, truy vấn đối chứng và một tình huống phục hồi lỗi |
+
+## Cách học bằng tài liệu
+
+1. Đọc mục tiêu và ví dụ nhỏ trước khi chạy dữ liệu thật.
+2. Chạy lệnh từ đúng thư mục. Ghi lại đầu vào, mốc thời gian hoặc phiên bản đang dùng.
+3. Kiểm tra kết quả bằng SQL, log hoặc file đầu ra. Khi bị kẹt, dùng bảng chẩn đoán trong bài để lần từ bước gần nhất với lỗi.
+4. Hoàn thành phần nghiệm thu rồi mở mục lục module nếu cần xem chi tiết một khái niệm. Có thể học Docker, Airflow local và Kafka trước khi thiết lập tài khoản Snowflake.
 
 ## Dữ liệu đi qua hệ thống thế nào?
 
@@ -55,5 +62,4 @@ Học xong mỗi bài, lưu lại **lệnh đã chạy**, **dấu hiệu thành 
 ## Tài liệu tham khảo
 
 - [Khóa học gốc của DataTalksClub](https://github.com/DataTalksClub/data-engineering-zoomcamp)
-- [Danh sách video bài giảng](https://www.youtube.com/playlist?list=PL3MmuxUbc_hJed7dXYoJw8DoCuVHhGEQb)
 - [Workshop nạp dữ liệu với dlt](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/main/cohorts/2026/workshops/dlt.md)

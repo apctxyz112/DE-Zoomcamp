@@ -1,5 +1,7 @@
 # Module 5 · Nền tảng dữ liệu đầu cuối
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 Bạn sẽ trigger một run cho một tháng, nạp hai nguồn Taxi vào Snowflake, đợi dbt build và test thành công, rồi đọc kết quả để phục vụ BI.
 
 | Thành phần | Nhiệm vụ trong pipeline |

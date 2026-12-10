@@ -1,5 +1,7 @@
 # Module 2 · Điều phối quy trình với Airflow
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 Bạn sẽ lấy dữ liệu NYC Taxi, nạp một tháng vào PostgreSQL, chạy bù khi thiếu dữ liệu, rồi lặp lại trên Snowflake và kiểm tra bảng phân tích bằng dbt. Mỗi bài có ví dụ, thao tác thực hành và dấu hiệu để tự kiểm tra. Bắt đầu ở bài 01 nếu bạn mới học data engineering. Nếu đang mở nhầm Airflow của dự án cũ trên Windows, xem thẳng [bài 03, mục mở đúng cổng](03-installing-airflow.md#4-mở-đúng-airflow-khi-windows-đã-chiếm-8080).
 
 ## Học theo thứ tự của Zoomcamp

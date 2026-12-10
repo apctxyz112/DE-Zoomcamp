@@ -3,6 +3,8 @@ content_id: 39e35eb5-0eae-43a0-b020-8147a3dde16d
 title: "Biến đổi và kiểm thử dữ liệu với dbt"
 summary: "Dùng dbt Core trên Snowflake để tạo mô hình, kiểm thử và phục vụ báo cáo Power BI."
 units:
+  - title: "Tài liệu tự học và bài nghiệm thu"
+    path: tu-hoc.md
   - content_id: a8547e47-1a29-4921-a41d-281ce5ae5672
     title: "Nền tảng kỹ thuật phân tích dữ liệu"
     path: 01-analytics-engineering-basics.md

@@ -1,5 +1,7 @@
 # Module 03 · Kho dữ liệu với RustFS và Snowflake
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 Tải một tháng dữ liệu Yellow Taxi, kiểm tra tệp Parquet trong RustFS và nạp vào Snowflake. Sau đó truy vấn cùng dữ liệu ở hai bảng và dùng Query Profile để giải thích số phân vùng đã quét. Phần nâng cao huấn luyện mô hình dự đoán tiền tip và mở API dự đoán bằng FastAPI.
 
 | Bài | Kết quả thực hành |

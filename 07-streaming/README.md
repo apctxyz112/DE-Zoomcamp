@@ -1,5 +1,7 @@
 # Module 07 · Xử lý luồng với Kafka, Flink và RustFS
 
+**[Bắt đầu với tài liệu tự học](tu-hoc.md).** Đọc theo thứ tự, làm bài thực hành và đối chiếu với phần nghiệm thu. Mục lục bên dưới dùng để tra cứu từng bài.
+
 **Kết quả**
 
 chạy Kafka và Flink, đọc các bản ghi taxi, quan sát offset và watermark, sau đó lưu một tập sự kiện vào RustFS. Các bài PostgreSQL dùng để kiểm chứng luồng trực tiếp và cửa sổ thời gian.
