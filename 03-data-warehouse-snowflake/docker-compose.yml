@@ -4,7 +4,11 @@ x-airflow-common:
     context: .
     dockerfile: Dockerfile
   env_file:
-    - .env
+    - .env.example
+    - path: .env
+      required: false
+    - path: ../.env
+      required: false
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -140,7 +144,11 @@ services:
       dockerfile: Dockerfile
     profiles: ["ml"]
     env_file:
-      - .env
+      - .env.example
+      - path: .env
+        required: false
+      - path: ../.env
+        required: false
     environment:
       PYTHONPATH: /opt/airflow
       ML_MODEL_DIR: /opt/airflow/models

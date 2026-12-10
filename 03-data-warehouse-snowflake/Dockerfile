@@ -7,5 +7,6 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 USER airflow
+RUN mkdir -p /opt/airflow/data /opt/airflow/models
 COPY requirements.txt /requirements.txt
 RUN pip install --no-cache-dir 'apache-airflow==2.10.3' -r /requirements.txt
