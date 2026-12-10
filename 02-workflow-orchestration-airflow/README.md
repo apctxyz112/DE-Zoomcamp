@@ -1,85 +1,57 @@
-# Module 2: Workflow Orchestration (Apache Airflow + MinIO + PostgreSQL + Snowflake + dbt)
+# Module 2 · Điều phối quy trình với Airflow
 
-Phiên bản chuyển đổi toàn diện của **Module 2 – Workflow Orchestration** (Data Engineering Zoomcamp) từ hệ sinh thái **Kestra + GCP + BigQuery** sang hệ sinh thái **Apache Airflow + Docker + PostgreSQL + pgAdmin + DuckDB + MinIO + Snowflake + dbt + Ollama**.
+Bạn sẽ lấy dữ liệu NYC Taxi, nạp một tháng vào PostgreSQL, chạy bù khi thiếu dữ liệu, rồi lặp lại trên Snowflake và kiểm tra bảng phân tích bằng dbt. Mỗi bài có ví dụ, thao tác thực hành và dấu hiệu để tự kiểm tra. Bắt đầu ở bài 01 nếu bạn mới học data engineering. Nếu đang mở nhầm Airflow của dự án cũ trên Windows, xem thẳng [bài 03, mục mở đúng cổng](03-installing-airflow.md#4-mở-đúng-airflow-khi-windows-đã-chiếm-8080).
 
-## 1. Bảng đối chiếu công nghệ (Cũ vs Mới)
+## Học theo thứ tự của Zoomcamp
 
-| Thành phần | Hệ sinh thái gốc | Hệ sinh thái mới | Ghi chú chuyển đổi |
-| :--- | :--- | :--- | :--- |
-| **Workflow Orchestrator** | Kestra (`v1.1`, YAML Flows) | **Apache Airflow (`2.10.4`, Python DAGs)** | Chuyển từ YAML sang Python TaskFlow API (`@dag`, `@task`) |
-| **Containerization** | Docker + Docker Compose | **Docker + Docker Compose** | Chạy Airflow (`LocalExecutor`), PostgreSQL, pgAdmin, MinIO, Ollama |
-| **Local Database** | PostgreSQL 18 | **PostgreSQL 16** (port `5433`) | Tương thích hoàn toàn với `psycopg2`, `MERGE INTO`, Airflow metadata |
-| **Database GUI** | pgAdmin | **pgAdmin 4** (port `8085`) hoặc DBeaver | Kết nối `ny-taxi-postgres:5432` (trong Docker) hoặc `localhost:5433` |
-| **Data Query / Processing** | DuckDB (Kestra JDBC plugin) | **DuckDB (`duckdb` Python SDK)** | Dùng cho pipeline khởi đầu và làm vector store cho bài RAG |
-| **Object Storage (Data Lake)** | Google Cloud Storage (GCS) | **MinIO** (API `9000`, Console `9001`) | S3-compatible local Data Lake, miễn phí 100% |
-| **Data Warehouse** | Google BigQuery | **Snowflake** (Free Trial / Standard) | Dùng Internal Stage + `PUT` + `COPY INTO` + `MERGE INTO` |
-| **Data Transformation** | SQL trong BigQuery | **dbt (`dbt-core` + `dbt-snowflake`)** | Bổ sung Staging views, Mart tables, Data Tests tích hợp Airflow |
-| **Secrets & Config** | Kestra KV Store & Secrets | **`.env` + Environment Variables / Airflow Params** | Không hardcode credentials vào code |
-| **AI & RAG** | Kestra AI Copilot + Gemini API | **AI hỗ trợ viết DAG + Ollama Local (miễn phí)** | Lưu trữ embeddings cục bộ bằng DuckDB + cosine similarity |
+| Bài | Bài thực hành hoặc kết quả cần thấy |
+| --- | --- |
+| [01 · Workflow orchestration là gì?](01-what-is-workflow-orchestration.md) | Tách một script thành task, đặt dependency và biết điều gì xảy ra khi bước giữa thất bại |
+| [02 · Airflow là gì?](02-what-is-airflow.md) | Giải thích DAG chạy ở đâu, ai lên lịch, ai lưu trạng thái |
+| [03 · Cài Airflow](03-installing-airflow.md) | Build image, đọc Compose và mở đúng UI trên Windows hoặc Codespaces |
+| [04 · Khái niệm Airflow](04-airflow-concepts.md) | Chạy DAG Hello World, đổi Params và xem XCom |
+| [05 · Điều phối Python](05-orchestrate-python-code.md) | Lấy pull count từ Docker Hub API, phân biệt lỗi HTTP với lỗi import |
+| [06 · Pipeline nhập môn](06-getting-started-pipeline.md) | Extract JSON → lọc bằng Python → chạy SQL DuckDB |
+| [07 · Nạp Taxi vào PostgreSQL](07-load-taxi-data-to-postgres.md) | Chạy `COPY` + `MERGE` và kiểm tra kết quả khi chạy lại |
+| [08 · Lịch và backfill PostgreSQL](08-scheduling-and-backfills.md) | Đọc interval theo tháng, nạp bù và truy vấn một tháng bị thiếu |
+| [09 · ETL và ELT](09-etl-vs-elt.md) | Truy vết một dòng dữ liệu qua PostgreSQL hoặc Snowflake |
+| [10 · Cấu hình S3 và Snowflake](10-setup-minio-and-snowflake.md) | Tạo bucket, database, schema và Internal Stage bằng hai DAG |
+| [11 · Nạp Taxi vào Snowflake](11-load-taxi-data-to-snowflake.md) | Kiểm tra object, staged file, bảng tháng và bảng RAW |
+| [12 · Lịch, backfill cả hai loại Taxi và dbt](12-schedule-and-backfill-full-dataset.md) | Backfill kho dữ liệu, dựng staging/mart và chạy data tests |
+| [13 · Vì sao dùng AI cho workflow?](13-why-ai-for-workflows.md) | Kiểm tra AI đề xuất dependency, retry và xử lý dữ liệu đúng mục đích |
+| [14 · Context Engineering](14-context-engineering-with-chatgpt.md) | So sánh prompt thiếu bối cảnh và prompt có version, file, đầu ra |
+| [15 · Thực hành AI hỗ trợ viết DAG](15-ai-assisted-airflow-development.md) | Đề xuất một thay đổi nhỏ, đọc diff và kiểm tra Airflow import |
+| [16 · RAG với Ollama và DuckDB](16-retrieval-augmented-generation.md) | So sánh câu trả lời với release notes gốc |
+| [17 · Đưa lên cloud](17-deploy-to-the-cloud.md) | Mô tả dịch vụ, lưu trữ, quyền và cách đồng bộ DAG ở production |
+| [18 · Gỡ lỗi và bài tổng kết](18-additional-resources.md) | Tìm nguyên nhân qua log, kiểm tra SQL và giải thích cách chạy bù |
 
-## 2. Kiến trúc Data Pipeline tổng thể
+[Docker từ đầu qua Airflow, PostgreSQL và Codespaces](docker-thuc-hanh.md) là bài thực hành đi kèm bài 03. Đọc lại các mục network và volume khi tới bài 06, 07, 10 và 16.
 
-```mermaid
-flowchart LR
-    Src["NYC Taxi CSV.gz / REST API"] --> Py["Python Extract (Airflow Task)"]
-    Py -->|Local ETL| PG["PostgreSQL (ny_taxi)"]
-    Py -->|Raw Data Lake| MinIO["MinIO (s3://nyc-taxi-raw)"]
-    MinIO -->|Python Download + PUT| Stage["Snowflake Internal Stage"]
-    Stage -->|COPY INTO + MERGE| SF["Snowflake (RAW Schema)"]
-    SF -->|dbt run & dbt test| dbt["dbt Models (ANALYTICS Schema)"]
+[Airflow từ DAG đầu tiên đến vận hành](airflow-thuc-hanh.md) là bài thực hành mở rộng của bài 04 và 08. Bạn sẽ tự viết một DAG, quan sát retry, sửa lỗi rồi chạy lại cùng một task instance.
+
+Tài liệu học song song: [Module 2 của Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/7cd81ea554641cb389204a509a1273f58ca8e33b/02-workflow-orchestration/README.md).
+
+Service Compose mang tên `rustfs`, có alias DNS `minio`. Các biến hiện có dùng tiền tố `MINIO_*`. Image chạy thực tế là **RustFS**, được gọi qua thư viện Python `minio` bằng giao thức S3.
+
+## Bắt đầu sau khi clone repo
+
+Trong terminal ở Codespaces:
+
+```bash
+cd 02-workflow-orchestration-airflow
+cp -n .env.example .env
+docker compose config --quiet
+docker compose up -d --build airflow-webserver airflow-scheduler pgadmin
+docker compose ps -a
 ```
 
-> [!IMPORTANT]
-> **Tại sao không kết nối trực tiếp MinIO với Snowflake như GCS với BigQuery?**
-> BigQuery và GCS nằm cùng trên hạ tầng Google Cloud nên BigQuery có thể đọc trực tiếp `gs://...` qua External Table. Trong khi đó, MinIO chạy cục bộ trong Docker (`localhost:9000`), còn Snowflake chạy trên Cloud nên Snowflake Cloud **không thể** truy cập trực tiếp vào máy cá nhân qua `External Stage`. Giải pháp thực tế và ổn định nhất là Python tải file từ MinIO và đẩy lên **Snowflake Internal Stage** bằng lệnh `PUT`, sau đó chạy `COPY INTO` và `MERGE INTO`.
+Ở Windows local, tạo `.env` bằng PowerShell theo [bài 03](03-installing-airflow.md) rồi dùng cùng các lệnh Docker. Trong Codespaces, mở cổng 8080 qua tab **Ports**. Tên đăng nhập lab của Airflow là `airflow` / `airflow`. Chạy các bài 01–09 với stack này. Chỉ bật `rustfs` ở bài 10 và `ollama` ở bài 16. Snowflake cần tài khoản và có thể sử dụng credits. Học với một tháng Green trước.
 
-## 3. Danh sách 18 bài học
+## Tìm mã nguồn theo từng bước xử lý
 
-1. [What is Workflow Orchestration?](01-what-is-workflow-orchestration.md) — Khái niệm điều phối workflow và vai trò trong Data Engineering.
-2. [What is Apache Airflow?](02-what-is-airflow.md) — Giới thiệu Apache Airflow, kiến trúc và sự khác biệt với Kestra.
-3. [Installing Airflow](03-installing-airflow.md) — Cài đặt Airflow + PostgreSQL + pgAdmin + MinIO bằng Docker Compose trên Windows 11.
-4. [Airflow Concepts](04-airflow-concepts.md) — DAG, Task, Operator, TaskFlow API, Params, XCom, Schedule và Concurrency.
-5. [Orchestrate Python Code](05-orchestrate-python-code.md) — Thực thi code Python trong Airflow và truyền dữ liệu qua XCom.
-6. [Getting Started Pipeline](06-getting-started-pipeline.md) — Pipeline mẫu: REST API → Python → DuckDB.
-7. [Local DB: Load Taxi Data to Postgres](07-load-taxi-data-to-postgres.md) — Nạp dữ liệu Yellow & Green Taxi vào PostgreSQL với `COPY` và `MERGE`.
-8. [Local DB: Learn Scheduling and Backfills](08-scheduling-and-backfills.md) — Lập lịch định kỳ và chạy Backfill dữ liệu lịch sử bằng Airflow CLI/UI.
-9. [ETL vs ELT](09-etl-vs-elt.md) — So sánh ETL và ELT, lý do chuyển sang Data Lake (MinIO) + Data Warehouse (Snowflake).
-10. [Setup MinIO and Snowflake](10-setup-minio-and-snowflake.md) — Cấu hình MinIO, Snowflake Internal Stage và quản lý biến môi trường `.env`.
-11. [ELT Workflow: Load Taxi Data to Snowflake](11-load-taxi-data-to-snowflake.md) — Pipeline `CSV → MinIO → Snowflake Internal Stage → Snowflake`.
-12. [ELT Workflow: Schedule, Backfill & dbt](12-schedule-and-backfill-full-dataset.md) — Lập lịch, Backfill và tích hợp **dbt** (Staging, Marts, Data Tests).
-13. [Introduction: Why AI for Workflows?](13-why-ai-for-workflows.md) — Vai trò của AI trong phát triển workflow và giới hạn cần kiểm soát.
-14. [Context Engineering with ChatGPT](14-context-engineering-with-chatgpt.md) — Tại sao LLM sinh code Airflow sai phiên bản khi thiếu ngữ cảnh.
-15. [AI-Assisted Airflow DAG Development](15-ai-assisted-airflow-development.md) — Sử dụng AI kèm Context Engineering thay cho AI Copilot tích hợp.
-16. [Bonus: Retrieval Augmented Generation (RAG)](16-retrieval-augmented-generation.md) — Thực hành RAG cục bộ với **Ollama + DuckDB** (100% miễn phí).
-17. [Bonus: Deploy to the Cloud (Optional)](17-deploy-to-the-cloud.md) — Tổng quan triển khai Airflow lên Cloud và đồng bộ Git (Git-Sync).
-18. [Additional Resources](18-additional-resources.md) — Tài liệu tham khảo và hướng dẫn xử lý lỗi thường gặp trên Windows 11.
+- [docker-compose.yml](docker-compose.yml), [Dockerfile](Dockerfile), [requirements.txt](requirements.txt) và [.env.example](.env.example) giải thích service, image, thư viện và cấu hình.
+- [dags/](dags/) chứa khai báo workflow và dependency. Airflow nhận diện DAG bằng `dag_id`, tên file Python có thể khác.
+- [scripts/taxi_utils.py](scripts/taxi_utils.py) chứa phần tải CSV, nạp từng hệ thống và SQL. [scripts/rag_utils.py](scripts/rag_utils.py) giữ logic gọi Ollama, chunk và tìm kiếm.
+- [dbt_project/](dbt_project/) định nghĩa nguồn, staging, marts và tests. Chủ đề được học tiếp ở Module Analytics Engineering.
 
-## 4. Hướng dẫn cài đặt & chạy nhanh trên Windows 11
-
-### Yêu cầu trước khi bắt đầu
-- **Windows 11** đã cài **Docker Desktop** (bật WSL 2 backend, cấp tối thiểu 4 GB RAM).
-- **Git** hoặc PowerShell để thao tác lệnh.
-- (Tùy chọn cho bài 10–12) Tài khoản **Snowflake Free Trial** (30 ngày miễn phí, không cần thẻ tín dụng).
-
-### Các bước khởi động
-```powershell
-cd "02-workflow-orchestration-airflow"
-Copy-Item .env.example .env
-# Mở file .env và điền thông tin Snowflake nếu chạy bài 10-12
-docker compose build
-docker compose up -d
-```
-
-Kiểm tra các dịch vụ đang chạy:
-- **Airflow UI**: http://localhost:8080 (tài khoản mặc định: `airflow` / `airflow`)
-- **pgAdmin**: http://localhost:8085 (`admin@admin.com` / `root`)
-- **MinIO Console**: http://localhost:9001 (`minioadmin` / `minioadmin`)
-- **PostgreSQL (`ny_taxi`)**: host `localhost`, port `5433`, user `root`, password `root`, db `ny_taxi`
-
-## 5. Cấu trúc thư mục
-- [`docker-compose.yml`](docker-compose.yml) — Toàn bộ dịch vụ Airflow, PostgreSQL, pgAdmin, MinIO, Ollama.
-- [`Dockerfile`](Dockerfile) & [`requirements.txt`](requirements.txt) — Image Airflow 2.10.4 kèm thư viện Python cần thiết.
-- [`.env.example`](.env.example) — Mẫu biến môi trường.
-- [`dags/`](dags/) — 12 Airflow DAG tương ứng toàn bộ bài học và dbt.
-- [`scripts/`](scripts/) — Module Python dùng chung cho ETL và RAG.
-- [`dbt_project/`](dbt_project/) — Project dbt hoàn chỉnh cho Snowflake (Staging, Marts, Tests).
+**Chuẩn hoàn thành:** Tự khởi động stack trong đúng terminal, giải thích đường đi từ trình duyệt tới container, kiểm tra hai lần nạp cùng một file bằng SQL, backfill một tháng thiếu, rồi theo dõi dữ liệu từ object đến bảng phân tích. [Bài 18 có bài tổng kết](18-additional-resources.md#bài-tổng-kết-module).

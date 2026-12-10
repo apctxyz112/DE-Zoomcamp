@@ -69,12 +69,23 @@ def chunk_markdown(text: str, chunk_size: int = 800, overlap: int = 150) -> List
     return chunks
 
 
-def ingest_url_to_duckdb(url: str, db_path: str = DEFAULT_RAG_DB) -> int:
+def ingest_url_to_duckdb(
+    url: str,
+    db_path: str = DEFAULT_RAG_DB,
+    *,
+    text_start: str = "",
+    text_end: str = "",
+) -> int:
     """Fetch markdown/text from URL, chunk, embed via Ollama, and store in DuckDB."""
     os.makedirs(Path(db_path).parent, exist_ok=True)
     resp = requests.get(url, timeout=60)
     resp.raise_for_status()
-    chunks = chunk_markdown(resp.text)
+    text = resp.text
+    if text_start:
+        text = text[text.index(text_start):]
+    if text_end:
+        text = text[:text.index(text_end)]
+    chunks = chunk_markdown(text)
 
     con = duckdb.connect(db_path)
     con.execute(

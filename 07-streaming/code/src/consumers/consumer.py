@@ -1,3 +1,4 @@
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -7,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from kafka import KafkaConsumer
 from models import ride_deserializer
 
-server = 'localhost:9092'
+server = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 topic_name = 'rides'
 
 consumer = KafkaConsumer(

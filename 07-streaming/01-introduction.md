@@ -1,43 +1,17 @@
 ---
 video_url: https://www.youtube.com/watch?v=YDUgFeHQzJU
 video_duration_seconds: 5553
-prev_url: ../06-batch/16-connecting-spark-to-bigquery.md
-next_url: 02-redpanda.md
+prev_url: ../06-batch/16-spark-output-snowflake.md
+next_url: 02-kafka.md
 ---
-# PyFlink: Stream Processing Workshop
+# 01 · Làm quen với xử lý luồng bằng Kafka và Flink
 
-This workshop is based on the
-[2025 stream with Zach Wilson](https://www.youtube.com/watch?v=P2loELMUUeI).
+Ứng dụng phát sinh sự kiện theo thời gian, ví dụ mỗi chuyến taxi đã hoàn thành. Producer đưa mỗi sự kiện vào Kafka. Consumer có thể đọc để kiểm tra. Flink biến đổi và tổng hợp sự kiện; PostgreSQL dùng cho lab kiểm chứng và RustFS giữ bản raw để xử lý lại.
 
-In this workshop, we build a real-time streaming pipeline step by step.
-We start with the basics - a message broker, a producer, and a consumer -
-then add a database and finally a stream processing framework.
+Bạn sẽ chạy theo thứ tự: mở broker, gửi vài sự kiện, xem một consumer đọc được dữ liệu, chạy Flink, rồi kiểm chứng bằng SQL hoặc tệp. Hãy tạo topic riêng cho bài học và ghi nhớ lần phát lại có thể tái tạo cùng dữ liệu.
 
-We'll use NYC yellow taxi trip data as our data source.
+**Chuẩn bị**
 
-What we'll build by the end:
+Docker, Docker Compose, `uv` và một trình khách SQL. Mã thực hành nằm trong [code](code/). Nếu dùng Codespaces, chạy producer trong terminal từ xa và mở giao diện Flink ở cổng 8081 từ tab **Ports**.
 
-```
-Producer (Python) -> Kafka (Redpanda) -> Flink -> PostgreSQL
-```
-
-
-*The workshop grows a live event path from production through broker and stream processing to durable relational storage.*
-
-Prerequisites:
-
-- Docker and Docker Compose
-- [uv](https://docs.astral.sh/uv/)
-- A SQL client - [pgcli](https://www.pgcli.com/) (`uvx pgcli`), DBeaver, pgAdmin, or DataGrip
-
-Code:
-
-- [Reference code](code/) in this module's `code/` directory
-- [Code created during the workshop](code/live/) by Alexey
-
-The units that follow walk through building everything from scratch - you can
-follow along step by step or study the existing files and run the commands.
-
-<!-- nav:start -->
-[← Previous: Connecting Spark to BigQuery](../06-batch/16-connecting-spark-to-bigquery.md) · [Next: Redpanda - a Kafka-compatible broker →](02-redpanda.md)
-<!-- nav:end -->
+[Tiếp theo: Khởi động Apache Kafka](02-kafka.md)

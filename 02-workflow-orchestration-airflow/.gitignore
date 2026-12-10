@@ -1,0 +1,3 @@
+secrets/
+dbt_project/target/
+dbt_project/.user.yml

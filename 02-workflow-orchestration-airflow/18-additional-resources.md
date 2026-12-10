@@ -2,74 +2,44 @@
 prev_url: 17-deploy-to-the-cloud.md
 next_url: README.md
 ---
-# Bài 18: Additional Resources & Troubleshooting (Windows 11)
+# Bài 18 · Gỡ lỗi, tài liệu và bài tổng kết
 
-## 1. Tài liệu tham khảo chính thức
-- **Apache Airflow**: [https://airflow.apache.org/docs/](https://airflow.apache.org/docs/)
-- **DuckDB Python API**: [https://duckdb.org/docs/api/python/overview](https://duckdb.org/docs/api/python/overview)
-- **MinIO Python SDK**: [https://min.io/docs/minio/linux/developers/python/API.html](https://min.io/docs/minio/linux/developers/python/API.html)
-- **Snowflake Connector for Python**: [https://docs.snowflake.com/en/developer-guide/python-connector/python-connector](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
-- **dbt Core & dbt-snowflake**: [https://docs.getdbt.com/docs/core/connect-data-platform/snowflake-setup](https://docs.getdbt.com/docs/core/connect-data-platform/snowflake-setup)
-- **Ollama**: [https://github.com/ollama/ollama/tree/main/docs](https://github.com/ollama/ollama/tree/main/docs)
+Khi có lỗi, ghi lại DAG ID, run ID, task ID, lần thử, tháng dữ liệu và nơi chạy lệnh. Đọc thông báo lỗi đầu tiên của task rồi kiểm tra từ tầng gần nhất.
 
----
+| Triệu chứng | Lệnh hoặc dấu hiệu cần xem | Cách xử lý |
+| --- | --- | --- |
+| `Cannot connect to the Docker daemon` | `docker version` thiếu phần Server | Windows local mở Docker Desktop. Codespaces dùng terminal remote và kiểm tra dev container có Docker |
+| `minio refers to undefined volume minio_data` | `docker compose -f docker-compose.yml config --quiet`; xem `volumes:` gốc | Khôi phục khai báo `minio_data:` cùng cấp `services:`. Kiểm tra override và thư mục terminal |
+| Windows mở Airflow của dự án cũ | Tab **Ports**, `docker compose port airflow-webserver 8080` | Mở đúng forwarded address hoặc URL Codespaces. Nếu chính host Docker bận cổng, đổi `AIRFLOW_WEB_PORT` |
+| UI chưa chạy, `airflow-init` thoát khác 0 | `docker compose ps -a`, `docker compose logs --tail=100 airflow-init airflow-postgres` | Đọc lỗi migrate/đăng nhập DB. Kiểm tra Docker disk, credentials và volume DB hiện tại |
+| UI chạy, DAG biến mất hoặc báo Broken DAG | `docker compose exec airflow-scheduler airflow dags list-import-errors` và xem files trong `/opt/airflow/dags` | Sửa lỗi Python, mount hoặc dependency. Build lại nếu đổi requirements |
+| Task `queued` lâu | Log `airflow-scheduler`, DAG bị pause, số task/runs đang chạy | Kiểm tra scheduler/LocalExecutor, concurrency, RAM và pool |
+| `connection refused` tới Postgres/S3 | Đọc host từ lỗi và kiểm tra `docker compose ps` | Task trong Compose dùng service DNS và cổng container, ví dụ `ny-taxi-postgres:5432` hoặc `minio:9000` |
+| GitHub file trả 404 hoặc lỗi giải nén | URL, taxi và tháng trong log extract | Xác nhận file có trong Releases. Retry lỗi mạng. Đối chiếu schema nếu COPY vẫn sai sau khi tải lại |
+| `COPY` Snowflake hoặc PostgreSQL lỗi | CSV header, số cột, định dạng số và câu lệnh nạp | Phân biệt nguồn lỗi, file tải thiếu và khác schema. Kiểm tra bảng đích trước khi chạy lại |
+| Snowflake báo login/authorization | `06_env_and_connections_check`, role/warehouse/account trong Snowsight | Kiểm tra account identifier, chính sách xác thực và quyền. Xem [bài 10](10-setup-minio-and-snowflake.md) |
+| dbt chạy nhưng bảng thiếu hoặc test đỏ | Mở `dbt_run` và `dbt_test`, xem RAW và tên schema | Kiểm tra volume mount project, state của cả hai nguồn và giá trị test cụ thể |
+| Ollama không phản hồi hoặc hết RAM | `docker compose --profile ai ps`, `docker compose exec ollama ollama list` | Kéo đúng model. Dừng bằng `docker compose --profile ai stop ollama` sau khi học |
 
-## 2. Xử lý lỗi thường gặp trên Windows 11 + Docker Desktop
+[Giải thích từng lệnh Docker](docker-thuc-hanh.md) · [Airflow 2.10.3](https://airflow.apache.org/docs/apache-airflow/2.10.3/) · [RustFS Docker](https://docs.rustfs.com/en/installation/container/docker) · [Snowflake COPY INTO](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table)
 
-### Lỗi 1: Xung đột cổng (`port is already allocated`)
-- **Nguyên nhân**: Máy Windows đã có dịch vụ khác chiếm cổng `8080` (Airflow), `8085` (pgAdmin), `9000`/`9001` (MinIO) hoặc `5433` (PostgreSQL).
-- **Cách sửa**: Mở `docker-compose.yml`, đổi số cổng bên trái (cổng host), ví dụ đổi `"8080:8080"` thành `"18080:8080"`, rồi chạy lại `docker compose up -d` và truy cập `http://localhost:18080`.
+## Thử tự phục hồi một run
 
-### Lỗi 2: `airflow-webserver` hoặc `airflow-scheduler` không khởi động
-- **Cách kiểm tra**:
-  ```powershell
-  docker compose logs airflow-init
-  docker compose logs airflow-scheduler
-  ```
-- **Cách sửa**: Đảm bảo `AIRFLOW_UID=50000` có trong `.env`. Nếu database bị kẹt trạng thái cũ, reset sạch volume và khởi tạo lại:
-  ```powershell
-  docker compose down -v
-  docker compose up -d
-  ```
+1. Trong DAG `02_python_dockerhub`, trigger với image không tồn tại. Xem `collect_stats` bị lỗi HTTP, số lần retry và trạng thái của `report_stats`.
+2. Trigger **run mới** với `apache/airflow`. Lỗi do Params của run cũ sẽ quay lại nếu chỉ clear run đó. Kiểm tra log đầu ra và XCom.
+3. Với bài 08, nạp tháng 01 và 03, dùng SQL thấy chính xác tháng 02 thiếu rồi chạy bù. Ghi lại tên file, số dòng trước và sau, logical date và run ID.
+4. Dừng stack bằng `docker compose down`, mở lại các service bài 03 và kiểm tra dữ liệu đã nạp. Kết quả còn trong named volume. Khi đã có dữ liệu cần giữ, hãy xác định volume và sao lưu trước khi cân nhắc reset.
 
-### Lỗi 3: Lỗi kết nối Snowflake (`Snowflake credentials are not configured` hoặc `250001`)
-- **Nguyên nhân**:
-  1. Chưa điền `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_PASSWORD` vào `.env`.
-  2. Điền nhầm `SNOWFLAKE_ACCOUNT` có kèm `https://` hoặc `.snowflakecomputing.com`.
-  3. Đã sửa `.env` nhưng quên chạy `docker compose up -d` để container nhận biến mới.
-- **Cách sửa**: Chỉ điền phần định danh (ví dụ `xy12345.ap-southeast-1` hoặc `orgname-accountname`), sau đó chạy `docker compose up -d`.
+## Bài tổng kết module
 
-### Lỗi 4: Lỗi tải CSV bị đứt mạng khi nạp vào PostgreSQL hoặc Snowflake
-- **Triệu chứng**: Lỗi `EOF`, `IncompleteRead`, hoặc `COPY INTO` báo thiếu cột.
-- **Cách sửa**: Do file `.csv.gz` tải từ GitHub bị gián đoạn giữa chừng. Vào Airflow UI → bấm vào task bị lỗi → chọn **Clear** để chạy lại. Nhờ thiết kế `MERGE INTO` idempotent, chạy lại hoàn toàn không gây trùng dữ liệu.
+Tạo một ghi chú ngắn mô tả pipeline của bạn và đính kèm các kết quả kiểm tra.
 
-### Lỗi 5: Máy Windows chậm hoặc hết RAM khi chạy Ollama (Bài 15–16)
-- **Cách sửa**: Ollama chỉ chạy khi bật `--profile ai`. Khi học xong Bài 15–16, tắt riêng Ollama để giải phóng RAM:
-  ```powershell
-  docker compose stop ollama
-  ```
-
----
-
-## 3. Cheat Sheet các lệnh hay dùng
-
-```powershell
-# Khởi động toàn bộ hệ thống (trừ Ollama)
-docker compose up -d
-
-# Khởi động kèm Ollama cho bài AI/RAG
-docker compose --profile ai up -d
-
-# Kiểm tra lỗi import của tất cả DAG
-docker compose exec airflow-scheduler airflow dags list-import-errors
-
-# Chạy backfill Green Taxi 2019 vào PostgreSQL
-docker compose exec airflow-scheduler airflow dags backfill --start-date 2019-01-01 --end-date 2019-12-01 --reset-dagruns 05_postgres_taxi_scheduled
-
-# Chạy dbt thủ công bên trong container
-docker compose exec airflow-scheduler bash -c "cd /opt/airflow/dbt_project && dbt run --profiles-dir . && dbt test --profiles-dir ."
-```
+- **Docker:** vẽ luồng từ trình duyệt tới webserver. Ghi cổng ở Windows, Codespace và container theo đúng môi trường đã dùng. Nêu khác nhau giữa `./dags` và `airflow_data`.
+- **Điều phối:** chụp Grid run của một tháng Green Taxi và cho biết task nào tải, nạp, dọn file. Giải thích logical date, retry, clear và backfill bằng chính ví dụ này.
+- **Chất lượng dữ liệu:** lưu truy vấn `COUNT(*)` theo filename trước và sau khi chạy lại. Kiểm tra trùng `unique_row_id`.
+- **Warehouse:** nếu dùng Snowflake, đính kèm object key, `LIST @stage`, số dòng RAW và trạng thái dbt test. Nếu học local, dùng DuckDB bài 06 hoặc một SQL tổng hợp doanh thu tháng trong PostgreSQL để minh họa đầu ra tương đương về mục tiêu học tập.
+- **Tình huống ở doanh nghiệp:** giải thích bạn sẽ báo lỗi, chống chạy chồng và cấp credentials cho scheduler như thế nào khi pipeline chạy định kỳ.
 
 <!-- nav:start -->
-[← Trước: Bonus: Deploy to the Cloud (Optional)](17-deploy-to-the-cloud.md) · [Quay lại README →](README.md)
+[← Tùy chọn triển khai Airflow lên đám mây](17-deploy-to-the-cloud.md) · [Module 2 · Workflow Orchestration với Airflow](README.md)
 <!-- nav:end -->

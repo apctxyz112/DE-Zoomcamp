@@ -2,87 +2,30 @@
 prev_url: 05-data-ingestion.md
 next_url: 07-pgadmin.md
 ---
-# Creating the Data Ingestion Script
+# 06 · Tạo và chạy script nạp dữ liệu
 
-Now let's convert the notebook to a Python script.
+[Script Python](pipeline/ingest_data.py) nhận năm, tháng, địa chỉ PostgreSQL và tên bảng qua Click. Nó xây URL nguồn, đọc CSV theo lô, tạo bảng bằng lô đầu và ghi nối các lô tiếp theo. Vì lần chạy mới thay bảng đích, dành tên bảng này cho bài thực hành.
 
+~~~bash
+cd 01-docker-terraform/pipeline
+docker compose up -d pgdatabase
+uv sync --locked
+uv run python ingest_data.py --year 2021 --month 1 --chunksize 100000 --target-table yellow_taxi_data
+docker compose exec pgdatabase psql -U root -d ny_taxi -c 'SELECT COUNT(*) FROM yellow_taxi_data;'
+~~~
 
-## Convert Notebook to Script
+Nếu URL báo 404, kiểm tra lại năm, tháng và tệp trên GitHub Releases. Nếu báo connection refused, kiểm tra cổng, `pg_isready` và vị trí terminal. Nếu cỡ lô quá lớn, giảm `--chunksize`.
 
-```bash
-uv run jupyter nbconvert --to=script notebook.ipynb
-mv notebook.py ingest_data.py
-```
+**Tự kiểm tra**
 
-## The Complete Ingestion Script
+Ghi lại số dòng rồi nạp lại cùng tháng vào một bảng khác. So sánh số dòng giữa hai bảng. Module Airflow sẽ dùng `MERGE` để minh họa cách chạy lại mà giữ được dữ liệu của những tháng đã nạp.
 
-See the `pipeline/` directory for the complete script with click integration. Here's the core structure:
+[Tiếp theo: Quan sát bảng bằng pgAdmin](07-pgadmin.md)
 
-```python
-import pandas as pd
-from sqlalchemy import create_engine
-from tqdm.auto import tqdm
+## Chẩn đoán lần nạp chậm hoặc dở dang
 
-dtype = {
-    "VendorID": "Int64",
-    "passenger_count": "Int64",
-    "trip_distance": "float64",
-    "RatecodeID": "Int64",
-    "store_and_fwd_flag": "string",
-    "PULocationID": "Int64",
-    "DOLocationID": "Int64",
-    "payment_type": "Int64",
-    "fare_amount": "float64",
-    "extra": "float64",
-    "mta_tax": "float64",
-    "tip_amount": "float64",
-    "tolls_amount": "float64",
-    "improvement_surcharge": "float64",
-    "total_amount": "float64",
-    "congestion_surcharge": "float64"
-}
+- Nếu tải nguồn chậm, thử trước một yêu cầu chỉ đọc mẫu như bài 05. Một yêu cầu HTTP thành công chưa xác nhận DB đã nhận dữ liệu.
+- Nếu đã thấy thanh tiến độ nhưng số dòng thấp, kiểm tra SQL và log terminal. Script thực hành ghi từng lô, vì vậy lỗi giữa chừng có thể để lại bảng mới chỉ có một phần dữ liệu.
+- Nếu một lô dùng quá nhiều bộ nhớ, giảm `--chunksize` và chạy lại toàn bộ lab với cùng bảng học tập. Ghi lại số dòng trước/sau.
 
-parse_dates = [
-    "tpep_pickup_datetime",
-    "tpep_dropoff_datetime"
-]
-```
-
-## Click Integration
-
-The script uses `click` for command-line argument parsing:
-
-```python
-import click
-
-@click.command()
-@click.option('--pg-user', default='root', help='PostgreSQL user')
-@click.option('--pg-pass', default='root', help='PostgreSQL password')
-@click.option('--pg-host', default='localhost', help='PostgreSQL host')
-@click.option('--pg-port', default=5432, type=int, help='PostgreSQL port')
-@click.option('--pg-db', default='ny_taxi', help='PostgreSQL database name')
-@click.option('--target-table', default='yellow_taxi_data', help='Target table name')
-def run(pg_user, pg_pass, pg_host, pg_port, pg_db, target_table):
-    # Ingestion logic here
-    pass
-```
-
-## Running the Script
-
-The script reads data in chunks (100,000 rows at a time) to handle large files efficiently without running out of memory.
-
-Example usage:
-
-```bash
-uv run python ingest_data.py \
-  --pg-user=root \
-  --pg-pass=root \
-  --pg-host=localhost \
-  --pg-port=5432 \
-  --pg-db=ny_taxi \
-  --target-table=yellow_taxi_trips
-```
-
-<!-- nav:start -->
-[← Previous: NY Taxi Dataset and Data Ingestion](05-data-ingestion.md) · [Next: pgAdmin - Database Management Tool →](07-pgadmin.md)
-<!-- nav:end -->
+**Mở rộng:** Thử nạp tháng khác vào bảng riêng rồi dùng `UNION ALL` để xem số dòng theo từng tháng. Đừng dùng script này để thay bảng đang phục vụ báo cáo, vì nó chưa kiểm tra đủ dữ liệu trước khi thay bảng đích.

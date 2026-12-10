@@ -2,7 +2,7 @@
 prev_url: 05-orchestrate-python-code.md
 next_url: 07-load-taxi-data-to-postgres.md
 ---
-# Bài 06: Getting Started Pipeline (REST API → Python → DuckDB)
+# Bài 06 · Pipeline đầu tiên với REST API, Python và DuckDB
 
 ## 1. Tổng quan bài thực hành
 
@@ -44,7 +44,7 @@ flowchart LR
 2. Vào chi tiết DAG Run → mở tab **Gantt** để quan sát thời gian chạy tuần tự của 3 task (`extract` → `transform` → `query_with_duckdb`).
 3. Mở **Logs** của task `query_with_duckdb`, bạn sẽ thấy danh sách các thương hiệu và giá trung bình được sắp xếp giảm dần:
    ```text
-   INFO - Brand: Apple                | Avg Price: 1999.99
+   INFO - Brand: Apple                | Avg Price: ...
    INFO - Brand: ...
    ```
 4. Thử Trigger lại với config tùy chỉnh để thấy tính linh hoạt của `Params`:
@@ -52,6 +52,19 @@ flowchart LR
    {"columns_to_keep": ["brand", "price", "category", "rating"]}
    ```
 
+## Kiểm tra dữ liệu đi qua volume
+
+Sau run thành công, xem cùng thư mục từ scheduler:
+
+```bash
+docker compose exec airflow-scheduler ls -lh /opt/airflow/data/getting_started
+docker compose exec airflow-scheduler head -c 500 /opt/airflow/data/getting_started/products.json
+```
+
+JSON thô có khóa `products`. File đã lọc là một mảng, mỗi object có `brand` và `price` ở cấu hình mặc định. DuckDB đọc chính file đó và trả trung bình theo brand. Số dòng hoặc giá có thể đổi theo nội dung API và phân trang mặc định. `price` và `brand` phải có trong Params vì câu SQL dùng cả hai. Dữ liệu thiếu được đưa thành JSON null. DAG dùng tên file cố định và giới hạn một run hoạt động. Khi cần chạy song song nhiều run, dùng thư mục theo run ID.
+
+**Bài tự làm:** Thêm `category` vào Params và đối chiếu file trên volume. Giải thích vì sao file JSON xem được từ task khác trong stack nhưng kết nối DuckDB `:memory:` biến mất khi process kết thúc.
+
 <!-- nav:start -->
-[← Trước: Orchestrate Python Code](05-orchestrate-python-code.md) · [Tiếp theo: Local DB: Load Taxi Data to Postgres →](07-load-taxi-data-to-postgres.md)
+[← Điều phối mã Python bằng Airflow](05-orchestrate-python-code.md) · [Nạp dữ liệu taxi vào PostgreSQL →](07-load-taxi-data-to-postgres.md)
 <!-- nav:end -->

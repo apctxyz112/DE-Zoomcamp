@@ -50,7 +50,7 @@ def env_and_connections_check_dag():
 
     @task
     def test_snowflake_connection() -> str:
-        with get_snowflake_connection() as conn:
+        with get_snowflake_connection(use_namespace=False) as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT CURRENT_USER(), CURRENT_ROLE(), CURRENT_WAREHOUSE();")
                 row = cur.fetchone()

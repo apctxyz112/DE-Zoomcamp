@@ -2,7 +2,7 @@
 prev_url: 03-installing-airflow.md
 next_url: 05-orchestrate-python-code.md
 ---
-# Bài 04: Airflow Concepts
+# Bài 04 · Các khái niệm cốt lõi của Airflow
 
 Để làm chủ Apache Airflow, bạn cần hiểu rõ 8 khái niệm cốt lõi thông qua ví dụ thực tế trong file [`dags/dag_01_hello_world.py`](dags/dag_01_hello_world.py).
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ## 3. Thực hành trên Airflow UI
 
-1. Truy cập [http://localhost:8080](http://localhost:8080).
+1. Mở Airflow UI theo địa chỉ ở [Bài 03](03-installing-airflow.md).
 2. Tìm DAG **`01_hello_world`** (mặc định đang ở trạng thái **Paused** vì `AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION='true'`).
 3. Gạt công tắc bên trái để **Unpause** DAG.
 4. Nhấn biểu tượng **Play (Trigger DAG)** ở góc phải → chọn **Trigger DAG w/ config** → thử đổi `"name": "An"` → nhấn **Trigger**.
@@ -60,6 +60,12 @@ flowchart LR
    - Click vào task `log_output` → tab **Logs**: Xác nhận dòng log `"This is an output from XCom: I was generated during this workflow."`.
    - Tab **XCom**: Xem giá trị thực tế được lưu trong Metadata DB.
 
+## Tự viết một DAG rồi gây lỗi có kiểm soát
+
+Mở [Airflow từ DAG đầu tiên đến vận hành](airflow-thuc-hanh.md). Tạo DAG ba task bằng TaskFlow, thử một Param hợp lệ và một Param sai, xem XCom của task đầu. Sau đó làm task giữa fail có chủ đích, quan sát retry, sửa code và clear đúng nhánh. Bạn cần phân biệt được DAG Run, Task Instance và từng attempt trong cùng một run.
+
+Khi đã ôn xong Hello World, có thể pause DAG mẫu để lịch hằng ngày của ví dụ không thêm run trong lúc học bài khác.
+
 <!-- nav:start -->
-[← Trước: Installing Airflow](03-installing-airflow.md) · [Tiếp theo: Orchestrate Python Code →](05-orchestrate-python-code.md)
+[← Cài Airflow bằng Docker Compose](03-installing-airflow.md) · [Điều phối mã Python bằng Airflow →](05-orchestrate-python-code.md)
 <!-- nav:end -->

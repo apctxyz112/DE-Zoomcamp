@@ -4,9 +4,9 @@ video_duration_seconds: 1384
 prev_url: ../02-workflow-orchestration-airflow/18-additional-resources.md
 next_url: 02-micro-partitions-vs-clustering.md
 ---
-# Bài 01: Data Warehouse và Snowflake
+# Bài 01 · Kho dữ liệu với Snowflake
 
-Trong bài học này, chúng ta đi sâu vào bản chất của Data Warehouse và sử dụng **Snowflake** (thay cho Google BigQuery) kết hợp với **MinIO** (thay cho Google Cloud Storage) và **Airflow + dlt**. Bạn sẽ nắm vững:
+Trong bài học này, chúng ta đi sâu vào bản chất của Data Warehouse và sử dụng **Snowflake** (thay cho Google BigQuery) kết hợp với **RustFS** (thay cho Google Cloud Storage) và **Airflow + dlt**. Bạn sẽ nắm vững:
 - Sự khác biệt cốt lõi giữa **OLTP** và **OLAP**
 - Kiến trúc tổng thể của một **Data Warehouse** (từ nguồn dữ liệu → Staging → Core → Data Warehouse / Data Marts)
 - Cách **Snowflake** tách biệt Compute & Storage và mô hình tính phí (Credits + Storage) so với BigQuery
@@ -39,13 +39,13 @@ Hệ quản trị cơ sở dữ liệu được chia làm hai nhóm chính tùy 
 
 ---
 
-## 2. Data Warehouse là gì?
+## 2. Kho dữ liệu là gì?
 
 **Data Warehouse** là một giải pháp OLAP trung tâm dùng cho báo cáo và phân tích dữ liệu toàn doanh nghiệp.
 
 Một Data Warehouse tiêu chuẩn bao gồm: **dữ liệu thô (raw data)**, **siêu dữ liệu (metadata)** và **dữ liệu tổng hợp (summary data)**:
 1. **Data Sources**: Dữ liệu đến từ nhiều nguồn khác nhau — hệ thống vận hành (OLTP), file CSV/Parquet, log, API bên thứ ba.
-2. **Data Lake (MinIO)**: Lưu trữ dữ liệu thô và chuẩn hóa theo 3 lớp `raw/` → `bronze/` → `parquet/` trước khi nạp vào kho dữ liệu.
+2. **Data Lake (RustFS)**: Lưu trữ dữ liệu thô và chuẩn hóa theo 3 lớp `raw/` → `bronze/` → `parquet/` trước khi nạp vào kho dữ liệu.
 3. **Staging Area (`STAGING` schema trong Snowflake)**: Vùng đệm tiếp nhận dữ liệu từ Stage (`COPY INTO`), giữ nguyên cấu trúc gần với nguồn để kiểm tra và đối soát.
 4. **Core & Data Warehouse (`CORE` và `DATA_WAREHOUSE` schema)**: Nơi dữ liệu được làm sạch, chuẩn hóa kiểu dữ liệu và tổ chức clustering để truy vấn hiệu năng cao.
 5. **Data Marts (Module 4 với dbt)**: Các lát cắt dữ liệu theo từng phòng ban/nghiệp vụ cụ thể (Sales, Marketing, Operations) để analyst và Power BI kết nối trực tiếp. Tuy nhiên, Data Scientist vẫn có thể truy vấn trực tiếp vào `STAGING`/`CORE` khi cần dữ liệu chi tiết để train mô hình ML.
@@ -86,19 +86,19 @@ LIMIT 20;
 
 ---
 
-## 5. External Table vs Named Internal Stage (MinIO → Snowflake)
+## 5. External Table vs Named Internal Stage (RustFS → Snowflake)
 
 Trong bài gốc trên GCP, dữ liệu NYC Taxi đã nằm sẵn trên Google Cloud Storage (`gs://...`), nên BigQuery tạo `EXTERNAL TABLE` trỏ thẳng vào bucket GCS:
 - External Table trong BigQuery có dung lượng lưu trữ trong kho = `0 B`, số dòng hiển thị = `0` vì dữ liệu vẫn nằm ngoài GCS, BigQuery chỉ giữ metadata.
 
-Khi chuyển sang stack **MinIO (chạy local) + Snowflake (chạy trên Cloud)**:
-- Snowflake trên Cloud **không thể** truy cập trực tiếp địa chỉ `http://localhost:9000` trên máy cá nhân của bạn nếu không mở tunnel/S3 public.
+Khi chuyển sang stack **RustFS (chạy local) + Snowflake (chạy trên Cloud)**:
+- RustFS của lab chỉ có endpoint Docker nội bộ `rustfs:9000` và port host `19000`. Airflow tải object rồi dùng PUT để gửi file vào Snowflake Internal Stage.
 - **Giải pháp chuẩn**:
-  1. Dữ liệu được Python + `dlt` tải về và tổ chức trên **MinIO** theo 3 lớp:
+  1. Dữ liệu được Python + `dlt` tải về và tổ chức trên **RustFS** theo 3 lớp:
      - `raw/yellow_2024/*.parquet`
      - `bronze/yellow_2024/ingest_date=YYYY-MM-DD/*.parquet` (đã thêm cột lineage `_source_file`, `_ingested_at_utc`)
      - `parquet/yellow_2024/*.parquet`
-  2. Pipeline Airflow / Python (`scripts/load_snowflake.py`) dùng lệnh **`PUT`** đẩy các file Parquet từ MinIO lên **Snowflake Named Internal Stage** (`@NYC_TAXI_DB.STAGING.TAXI_STAGE`).
+  2. Pipeline Airflow / Python (`scripts/load_snowflake.py`) dùng lệnh **`PUT`** đẩy các file Parquet từ RustFS lên **Snowflake Named Internal Stage** (`@NYC_TAXI_DB.STAGING.TAXI_STAGE`).
   3. Từ Named Internal Stage, bạn **có thể chạy `SELECT` trực tiếp trên file Parquet trước khi nạp vào bảng** (hoàn toàn tương đương trải nghiệm External Table của BigQuery!):
 
 ```sql
@@ -112,7 +112,7 @@ FROM @NYC_TAXI_DB.STAGING.TAXI_STAGE/yellow_2024/
 LIMIT 10;
 ```
 
-> **Ghi chú**: Nếu sau này bạn deploy MinIO lên server có domain HTTPS hoặc dùng AWS S3 thật, Snowflake cũng hỗ trợ `CREATE EXTERNAL TABLE` trỏ thẳng qua Storage Integration S3.
+> **Ghi chú**: Nếu sau này bạn deploy RustFS lên server có domain HTTPS hoặc dùng AWS S3 thật, Snowflake cũng hỗ trợ `CREATE EXTERNAL TABLE` trỏ thẳng qua Storage Integration S3.
 
 ---
 
@@ -168,5 +168,5 @@ Trong bản gốc BigQuery (tập 2019–2020), query không partition quét `1.
 - [dags/dag_01_ingest_yellow_2024_minio.py](dags/dag_01_ingest_yellow_2024_minio.py) & [dags/dag_02_minio_to_snowflake_warehouse.py](dags/dag_02_minio_to_snowflake_warehouse.py): Pipeline Airflow tự động hóa toàn bộ quy trình trên.
 
 <!-- nav:start -->
-[← Trước: Additional Resources (Module 02)](../02-workflow-orchestration-airflow/18-additional-resources.md) · [Tiếp theo: Micro-partitions vs Clustering →](02-micro-partitions-vs-clustering.md)
+[← Gỡ lỗi, tài liệu và bài tổng kết](../02-workflow-orchestration-airflow/18-additional-resources.md) · [Phân vùng vi mô và clustering →](02-micro-partitions-vs-clustering.md)
 <!-- nav:end -->

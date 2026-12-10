@@ -18,6 +18,7 @@ x-airflow-common: &airflow-common
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
     - ./dbt_project:/opt/airflow/dbt_project
+    - ./secrets:/opt/airflow/secrets:ro
     - airflow_logs:/opt/airflow/logs
     - airflow_data:/opt/airflow/data
   depends_on:
@@ -56,25 +57,34 @@ services:
 
   airflow-init:
     <<: *airflow-common
+    environment:
+      <<: *airflow-common-env
+      AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_WWW_USER_USERNAME:-airflow}
+      AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_WWW_USER_PASSWORD:-airflow}
     entrypoint: /bin/bash
     command:
       - -c
       - |
+        set -e
         airflow db migrate
+        users="$$(airflow users list --output json)"
+        if printf '%s' "$$users" | python -c 'import json, sys; sys.exit(not any(user["username"] == sys.argv[1] for user in json.load(sys.stdin)))' "$$AIRFLOW_WWW_USER_USERNAME"; then
+          exit 0
+        fi
         airflow users create \
-          --username "${AIRFLOW_WWW_USER_USERNAME:-airflow}" \
+          --username "$$AIRFLOW_WWW_USER_USERNAME" \
           --firstname Admin \
           --lastname User \
           --role Admin \
           --email admin@example.com \
-          --password "${AIRFLOW_WWW_USER_PASSWORD:-airflow}" || true
+          --password "$$AIRFLOW_WWW_USER_PASSWORD"
     restart: "no"
 
   airflow-webserver:
     <<: *airflow-common
     command: webserver
     ports:
-      - "8080:8080"
+      - "${AIRFLOW_WEB_PORT:-8080}:8080"
     healthcheck:
       test: [ "CMD", "curl", "--fail", "http://localhost:8080/health" ]
       interval: 30s
@@ -129,17 +139,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  minio:
-    image: rustfs/rustfs:latest
-    command: >
-      --address :9000 --console-enable --access-key ${MINIO_ROOT_USER:-minioadmin} --secret-key ${MINIO_ROOT_PASSWORD:-minioadmin} /data
+  rustfs:
+    image: rustfs/rustfs:1.0.7
     environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
       RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
       - minio_data:/data
+    networks:
+      default:
+        aliases: [minio]
     restart: unless-stopped
 
   ollama:

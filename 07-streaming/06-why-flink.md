@@ -2,24 +2,22 @@
 prev_url: 05-save-events-to-postgresql.md
 next_url: 07-the-flink-image-and-services.md
 ---
-# Why Flink?
+# 06 · Flink xử lý điều gì trên luồng dữ liệu?
 
-Flink is a stream processing framework that handles all the hard parts:
+Một consumer Python là điểm bắt đầu hữu ích để xem sự kiện hoặc ghi xuống DB. Flink hỗ trợ xử lý nhiều partition, quản lý state, tổng hợp theo cửa sổ thời gian và lưu checkpoint để phục hồi từ trạng thái đã ghi.
 
-- Windowing - built-in tumbling, sliding, and session windows
-- Checkpointing - automatic state recovery after failures (no manual offset tracking)
-- Parallelism - distribute processing across multiple workers
-- Connectors - built-in JDBC, Kafka, filesystem sinks (no psycopg2 code)
-- SQL interface - express stream processing with SQL queries
+| Khái niệm | Ví dụ |
+| --- | --- |
+| State | Số chuyến của từng khu trong một cửa sổ đang mở |
+| Event time | Thời điểm chuyến đi từ payload |
+| Watermark | Mốc hệ thống dùng để biết mức tiến triển của event time |
+| Checkpoint | Ảnh chụp trạng thái và tiến độ nguồn dùng khi khôi phục |
+| Sink | Nơi nhận kết quả, ví dụ PostgreSQL hoặc RustFS |
 
-Flink can also connect to sources beyond Kafka - REST APIs, websockets,
-filesystems, and more. But Kafka is the most common source in stream processing.
+Checkpoint không tự bảo đảm hiệu ứng ghi đúng một lần ở mọi đích. Kết quả phụ thuộc connector, cách lưu state và cách đích ghi hoặc cam kết.
 
-The trade-off is infrastructure complexity - we need the JobManager and
-TaskManager containers. A streaming job is more like owning a server than
-running a batch pipeline - it runs 24/7 and needs monitoring. But for anything
-beyond simple consume-and-write, Flink pays for itself.
+**Bài tập**
 
-<!-- nav:start -->
-[← Previous: Save events to PostgreSQL](05-save-events-to-postgresql.md) · [Next: The Flink image and services →](07-the-flink-image-and-services.md)
-<!-- nav:end -->
+Giả sử chuyến ghi nhận lúc 10:03 nhưng đến hệ thống lúc 10:10. Giải thích vì sao phân nhóm theo giờ xử lý có thể sai câu hỏi nghiệp vụ.
+
+[Tiếp theo: Image và dịch vụ Flink](07-the-flink-image-and-services.md)

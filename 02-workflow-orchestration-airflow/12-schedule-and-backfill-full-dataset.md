@@ -2,7 +2,7 @@
 prev_url: 11-load-taxi-data-to-snowflake.md
 next_url: 13-why-ai-for-workflows.md
 ---
-# Bài 12: ELT Workflow — Schedule, Backfill & dbt Transformation
+# Bài 12 · Lập lịch, nạp bù và biến đổi bằng dbt
 
 Bài học này kết hợp 2 phần quan trọng:
 1. Lập lịch & Backfill dữ liệu lên MinIO + Snowflake ([`dags/dag_09_minio_snowflake_taxi_scheduled.py`](dags/dag_09_minio_snowflake_taxi_scheduled.py)).
@@ -12,16 +12,33 @@ Bài học này kết hợp 2 phần quan trọng:
 
 ## Phần 1: Lập lịch & Backfill lên Snowflake
 
-DAG `09_minio_snowflake_taxi_scheduled` sử dụng `logical_date` để tự động tải dữ liệu theo từng tháng (`schedule="0 9 1 * *"`), đẩy lên MinIO → Snowflake, và cuối cùng dùng `TriggerDagRunOperator` để tự động kích hoạt DAG dbt (`12_dbt_snowflake_transform`).
+Hai DAG dùng cùng factory, chọn file bằng `data_interval_start` và tạo một run dbt sau khi nạp thành công. Hai DAG ID cho phép Green và Yellow cùng có một logical month mà không tranh cùng lịch sử run.
 
-Chạy Backfill mẫu cho 3 tháng đầu năm 2020 của Green Taxi:
-```powershell
-docker compose exec airflow-scheduler airflow dags backfill `
-  --start-date 2020-01-01 `
-  --end-date 2020-03-01 `
-  --reset-dagruns `
-  09_minio_snowflake_taxi_scheduled
+| Loại taxi | DAG ID | Lịch UTC |
+| --- | --- | --- |
+| Green | `09_minio_snowflake_taxi_scheduled` | Ngày 1 hằng tháng lúc 09:00 |
+| Yellow | `09_minio_snowflake_taxi_scheduled_yellow` | Ngày 1 hằng tháng lúc 10:00 |
+
+### Thử đúng một tháng trước
+
+Đảm bảo setup ở bài 10 thành công và đã kiểm tra một file theo bài 11. Unpause `12_dbt_snowflake_transform` để scheduler xử lý các run mà DAG nạp tạo. Chạy lịch sử Green cho tháng 01 năm 2020:
+
+```bash
+docker compose exec airflow-scheduler airflow dags backfill -s 2020-01-01T09:00:00+00:00 -e 2020-01-01T09:00:00+00:00 09_minio_snowflake_taxi_scheduled
 ```
+
+Xem Grid của DAG nạp và Grid của DAG dbt. `wait_for_completion=False` nghĩa là task trigger hoàn thành khi đã tạo run đích. Bạn cần đọc kết quả của run dbt riêng. Run ID dbt lấy từ DAG nguồn và run nguồn, để retry task trigger không xếp thêm một run dbt cho cùng lần nạp. Nếu dbt fail, xem và sửa run dbt ngay trong Grid.
+
+### Mở rộng cả hai loại taxi
+
+Phạm vi 2019–2020 gồm 24 tháng mỗi loại, tối đa 48 lần nạp nếu có đủ file nguồn. Chạy lần lượt và kiểm tra dung lượng Codespace/Docker, object storage, bảng tháng và credits. Các lệnh tạo run trong lịch sử, với biên theo giờ cron của từng DAG:
+
+```bash
+docker compose exec airflow-scheduler airflow dags backfill -s 2019-01-01T09:00:00+00:00 -e 2020-12-01T09:00:00+00:00 09_minio_snowflake_taxi_scheduled
+docker compose exec airflow-scheduler airflow dags backfill -s 2019-01-01T10:00:00+00:00 -e 2020-12-01T10:00:00+00:00 09_minio_snowflake_taxi_scheduled_yellow
+```
+
+Kiểm tra `COUNT(DISTINCT filename)` trong cả bảng Green và Yellow. Nếu gặp lỗi giữa chừng, thu hẹp về tháng lỗi theo bài 08. Mỗi lần nạp thành công có thể kích hoạt lại cả project dbt và tiêu thụ compute. Khi backfill dài trong môi trường doanh nghiệp, thường tách batch nạp lịch sử khỏi lần build marts cuối cùng. Trong lab, tránh chạy cùng taxi và tháng ở DAG manual đồng thời với scheduled/backfill.
 
 ---
 
@@ -35,7 +52,7 @@ File [`dbt_project/profiles.yml`](dbt_project/profiles.yml) dùng hàm `env_var(
 - `schema`: `ANALYTICS` (tách biệt hoàn toàn với dữ liệu thô ở schema `RAW`).
 
 ### 2. Khai báo nguồn dữ liệu (`models/staging/sources.yml`)
-Khai báo 2 bảng nguồn `RAW.YELLOW_TRIPDATA` và `RAW.GREEN_TRIPDATA` để các model staging gọi qua `{{ source('nyc_taxi_raw', '...') }}`.
+File [sources.yml](dbt_project/models/staging/sources.yml) khai báo hai bảng nguồn `RAW.YELLOW_TRIPDATA` và `RAW.GREEN_TRIPDATA` để các model staging gọi qua `{{ source('nyc_taxi_raw', '...') }}`.
 
 ### 3. Tầng Staging (`materialized='view'`)
 - [`stg_yellow_tripdata.sql`](dbt_project/models/staging/stg_yellow_tripdata.sql)
@@ -48,7 +65,7 @@ Khai báo 2 bảng nguồn `RAW.YELLOW_TRIPDATA` và `RAW.GREEN_TRIPDATA` để 
 - [`dm_monthly_revenue.sql`](dbt_project/models/marts/dm_monthly_revenue.sql): Bảng tổng hợp doanh thu theo tháng và loại xe (`total_trips`, `total_passengers`, `avg_trip_distance`, `total_revenue`...).
 - **Materialization (`table`)**: Lưu thành bảng vật lý trên Snowflake để các công cụ BI (Power BI, Metabase, Looker...) truy vấn tức thì.
 
-### 5. Data Tests (`schema.yml`)
+### 5. Kiểm thử dữ liệu trong `schema.yml`
 Trong [`staging/schema.yml`](dbt_project/models/staging/schema.yml) và [`marts/schema.yml`](dbt_project/models/marts/schema.yml), ta cấu hình các bài test tự động:
 - `not_null` trên `unique_row_id`, `pickup_datetime`, `service_type`, `revenue_month`.
 - `unique` trên `unique_row_id` ở tầng staging (đảm bảo `MERGE` không bị trùng).
@@ -70,12 +87,12 @@ dbt_debug  >>  dbt_run  >>  dbt_test
    ```
 2. Mở **Snowflake Snowsight** và truy vấn bảng Mart cuối cùng:
    ```sql
-   SELECT *
+   SELECT revenue_month, service_type, total_trips, total_revenue
    FROM NYC_TAXI_DB.ANALYTICS.DM_MONTHLY_REVENUE
    ORDER BY revenue_month DESC, service_type;
    ```
-   Nếu thấy dữ liệu tổng hợp theo tháng của cả `yellow` và `green` và `dbt test` báo `PASS` toàn bộ → bạn đã hoàn thành trọn vẹn pipeline ELT hiện đại!
+   Khi cả hai loại đã được nạp, truy vấn có thể trả về cả `yellow` và `green`. So sánh `total_trips` theo loại và tháng với raw sau khi áp điều kiện lọc của staging. Kiểm tra từng test `PASS` ở log `dbt_test`. Tự giải thích vì sao `dbt debug` xanh chỉ xác nhận cấu hình/kết nối, và vì sao view phản ánh nguồn mới trong khi mart dạng table cần chạy lại.
 
 <!-- nav:start -->
-[← Trước: ELT Workflow: Load Taxi Data to Snowflake](11-load-taxi-data-to-snowflake.md) · [Tiếp theo: Introduction: Why AI for Workflows? →](13-why-ai-for-workflows.md)
+[← Luồng ELT nạp taxi vào Snowflake](11-load-taxi-data-to-snowflake.md) · [Khi nào AI có ích cho quy trình dữ liệu? →](13-why-ai-for-workflows.md)
 <!-- nav:end -->

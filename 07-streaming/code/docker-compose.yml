@@ -1,33 +1,25 @@
 services:
-  redpanda:
-    image: redpandadata/redpanda:v25.3.9
-    command:
-      - redpanda
-      - start
-      - --smp
-      - '1'
-      - --reserve-memory
-      - 0M
-      - --overprovisioned
-      - --node-id
-      - '1'
-      - --kafka-addr
-      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
-      - --advertise-kafka-addr
-      - PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
-      - --pandaproxy-addr
-      - PLAINTEXT://0.0.0.0:28082,OUTSIDE://0.0.0.0:8082
-      - --advertise-pandaproxy-addr
-      - PLAINTEXT://redpanda:28082,OUTSIDE://localhost:8082
-      - --rpc-addr
-      - 0.0.0.0:33145
-      - --advertise-rpc-addr
-      - redpanda:33145
+  kafka:
+    image: apache/kafka:4.1.2
     ports:
-      - 8082:8082
-      - 9092:9092
-      - 28082:28082
-      - 29092:29092
+      - "${KAFKA_HOST_PORT:-9092}:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CONTROLLER://:29093,INTERNAL://:29092,HOST://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://localhost:${KAFKA_HOST_PORT:-9092}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka_data:/var/lib/kafka/data
 
   jobmanager:
     build:
@@ -43,10 +35,17 @@ services:
       - ./:/opt/flink/usrlib
       - ./src/:/opt/src
     command: jobmanager
+    extra_hosts:
+      - host.docker.internal:host-gateway
     environment:
       - |
         FLINK_PROPERTIES=
         jobmanager.rpc.address: jobmanager
+        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:19000}
+        s3.path-style-access: true
+        s3.connection.ssl.enabled: false
+        s3.access-key: ${S3_ACCESS_KEY:-minioadmin}
+        s3.secret-key: ${S3_SECRET_KEY:-minioadmin}
         jobmanager.memory.process.size: 1600m
 
   taskmanager:
@@ -61,10 +60,17 @@ services:
     depends_on:
       - jobmanager
     command: taskmanager --taskmanager.registration.timeout 5 min
+    extra_hosts:
+      - host.docker.internal:host-gateway
     environment:
       - |
         FLINK_PROPERTIES=
         jobmanager.rpc.address: jobmanager
+        s3.endpoint: ${FLINK_S3_ENDPOINT:-http://host.docker.internal:19000}
+        s3.path-style-access: true
+        s3.connection.ssl.enabled: false
+        s3.access-key: ${S3_ACCESS_KEY:-minioadmin}
+        s3.secret-key: ${S3_SECRET_KEY:-minioadmin}
         taskmanager.memory.process.size: 1728m
         taskmanager.numberOfTaskSlots: 15
         parallelism.default: 3
@@ -78,3 +84,6 @@ services:
       - POSTGRES_PASSWORD=postgres
     ports:
       - "5432:5432"
+
+volumes:
+  kafka_data:

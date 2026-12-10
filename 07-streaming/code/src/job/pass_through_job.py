@@ -35,7 +35,7 @@ def create_events_source_kafka(t_env):
             tpep_pickup_datetime BIGINT
         ) WITH (
             'connector' = 'kafka',
-            'properties.bootstrap.servers' = 'redpanda:29092',
+            'properties.bootstrap.servers' = 'kafka:29092',
             'topic' = 'rides',
             'scan.startup.mode' = 'latest-offset',
             'properties.auto.offset.reset' = 'latest',

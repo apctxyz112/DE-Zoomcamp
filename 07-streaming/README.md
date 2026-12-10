@@ -1,42 +1,31 @@
-# Streaming
+# Module 07 · Xử lý luồng với Kafka, Flink và RustFS
 
-## Units
+**Kết quả**
 
-1. [PyFlink: Stream Processing Workshop](01-introduction.md) - Introduce the PyFlink streaming workshop that builds a producer, Kafka-compatible broker, consumer, and Flink pipeline into PostgreSQL.
-2. [Redpanda - a Kafka-compatible broker](02-redpanda.md) - Start a Redpanda broker in Docker Compose and learn how its internal and external listener addresses work.
-3. [Produce messages to Kafka](03-produce-messages-to-kafka.md) - Produce taxi ride events from a Python script to a Kafka topic using a dataclass and JSON serializer.
-4. [Consume messages with Python](04-consume-messages-with-python.md) - Consume taxi ride messages from Kafka in Python and deserialize them back into Ride objects.
-5. [Save events to PostgreSQL](05-save-events-to-postgresql.md) - Write consumed ride events into a PostgreSQL table with psycopg2 and see the limits of a plain consumer.
-6. [Why Flink?](06-why-flink.md) - Explain what Flink adds over a plain consumer, including windowing, checkpointing, parallelism, and connectors.
-7. [The Flink image and services](07-the-flink-image-and-services.md) - Build a PyFlink Docker image and define Flink JobManager and TaskManager services in Docker Compose.
-8. [The pass-through Flink job](08-the-pass-through-flink-job.md) - Submit a Flink pass-through job that reads Kafka with Flink SQL and writes rides to PostgreSQL.
-9. [Offsets - earliest vs latest](09-offsets-earliest-vs-latest.md) - Compare Flink startup offset modes, earliest-offset and latest-offset, and see why resubmitting creates duplicates.
-10. [Aggregation with tumbling windows](10-aggregation-with-tumbling-windows.md) - Count trips and sum revenue per pickup zone in hourly tumbling windows with a Flink job writing to PostgreSQL.
-11. [Late events and upserts](11-late-events-and-upserts.md) - Use watermarks and a primary key upsert so late events correct already published window results in PostgreSQL.
-12. [Understanding window types](12-understanding-window-types.md) - Compare tumbling, sliding, and session windows and the kinds of questions each one answers.
-13. [Cleanup](13-cleanup.md) - Stop the streaming workshop containers and optionally remove the PostgreSQL data volume.
-14. [Q&A](14-questions-and-answers.md) - Answer common questions on Flink job recovery, lateness, streaming versus micro-batch, and production job submission.
+chạy Kafka và Flink, đọc các bản ghi taxi, quan sát offset và watermark, sau đó lưu một tập sự kiện vào RustFS. Các bài PostgreSQL dùng để kiểm chứng luồng trực tiếp và cửa sổ thời gian.
 
-## Homework
+## Danh sách bài học
 
+1. [Làm quen với xử lý luồng bằng Kafka và Flink](01-introduction.md)
+2. [Apache Kafka trên Docker](02-kafka.md)
+3. [Gửi sự kiện taxi vào Kafka bằng Python](03-produce-messages-to-kafka.md)
+4. [Đọc và giải mã sự kiện Kafka bằng Python](04-consume-messages-with-python.md)
+5. [Ghi sự kiện Kafka vào PostgreSQL](05-save-events-to-postgresql.md)
+6. [Flink xử lý điều gì trên luồng dữ liệu?](06-why-flink.md)
+7. [Build image và chạy JobManager, TaskManager](07-the-flink-image-and-services.md)
+8. [Chuyển tiếp sự kiện từ Kafka qua Flink đến PostgreSQL](08-the-pass-through-flink-job.md)
+9. [Hiểu offset và lựa chọn điểm bắt đầu](09-offsets-earliest-vs-latest.md)
+10. [Đếm chuyến theo cửa sổ thời gian cố định](10-aggregation-with-tumbling-windows.md)
+11. [Sự kiện đến trễ, watermark và upsert](11-late-events-and-upserts.md)
+12. [Chọn loại cửa sổ cho bài toán](12-understanding-window-types.md)
+13. [Dừng job và dọn tài nguyên streaming](13-cleanup.md)
+14. [Câu hỏi tự kiểm tra Kafka và Flink](14-questions-and-answers.md)
+15. [Từ Kafka qua Flink đến RustFS](kafka-flink-rustfs.md)
 
-## Workshop code
+## Cách học
 
-* [`code/`](code/) — the PyFlink workshop project (Redpanda, Python, Flink, PostgreSQL)
+Từ [thư mục code](code/), dùng Docker Compose để mở Kafka và Flink. Chạy producer trong terminal cùng máy chủ Docker để dùng đúng listener. Khi tập ghi RustFS, mở Module 3 và kiểm tra endpoint từ container Flink.
 
-## Optional material
+**Bài thực hành cuối:** Lưu một prefix raw theo run label, chọn hai sự kiện đối chứng, rồi đọc dữ liệu bằng Spark. Lưu topic, job ID, checkpoint và prefix để truy lại kết quả.
 
-* [Kafka theory](theory/) — video lectures on Kafka concepts with Java examples
-* [Extras](extras/) — Python and PyFlink examples from previous years
-
-## Community notes
-
-<details>
-<summary>Did you take notes? You can share them here</summary>
-
-* [Notes by Alvaro Navas](https://github.com/ziritrion/dataeng-zoomcamp/blob/main/notes/6_streaming.md )
-* [Marcos Torregrosa's blog (spanish)](https://www.n4gash.com/2023/data-engineering-zoomcamp-semana-6-stream-processing/)
-* [Notes by Oscar Garcia](https://github.com/ozkary/Data-Engineering-Bootcamp/tree/main/Step6-Streaming)
-* [Notes by Shayan Shafiee Moghadam](https://github.com/shayansm2/eng-notebook/blob/main/kafka/readme.md)
-* Add your notes here (above this line)
-</details>
+[Hướng dẫn dự án cuối khóa](../projects/huong-dan-du-an.md)

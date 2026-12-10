@@ -1,5 +1,5 @@
 """
-Load NYC Taxi Parquet files from MinIO into Snowflake across three layers:
+Load NYC Taxi Parquet files from RustFS into Snowflake across three layers:
   - STAGING: Raw Parquet loaded via Named Internal Stage + COPY INTO
   - CORE: Non-clustered analytical table (baseline for pruning comparison)
   - DATA_WAREHOUSE: Clustered table (CLUSTER BY (DATE(tpep_pickup_datetime), VendorID))
@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import snowflake.connector
+from cryptography.hazmat.primitives import serialization
 
 from scripts.config import get_minio_config, get_snowflake_config
 from scripts.ingest_dlt_minio import get_minio_client
@@ -27,12 +28,27 @@ logger = logging.getLogger(__name__)
 def get_snowflake_connection():
     cfg = get_snowflake_config()
     cfg.validate()
+    credentials = {"password": cfg.password}
+    if cfg.private_key_path:
+        passphrase = cfg.private_key_passphrase
+        key = serialization.load_pem_private_key(
+            Path(cfg.private_key_path).read_bytes(),
+            password=passphrase.encode() if passphrase else None,
+        )
+        credentials = {
+            "authenticator": "SNOWFLAKE_JWT",
+            "private_key": key.private_bytes(
+                serialization.Encoding.DER,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            ),
+        }
     return snowflake.connector.connect(
         account=cfg.account,
         user=cfg.user,
-        password=cfg.password,
         role=cfg.role,
         warehouse=cfg.warehouse,
+        **credentials,
     )
 
 
@@ -67,7 +83,7 @@ def ensure_snowflake_resources(conn) -> None:
 
 
 def stage_minio_parquet_to_snowflake(conn, dataset: str = "yellow", year: str = "2024") -> List[str]:
-    """Download Parquet objects from MinIO parquet/{dataset}_{year}/ and PUT to Snowflake stage."""
+    """Download Parquet objects from RustFS parquet/{dataset}_{year}/ and PUT to Snowflake stage."""
     minio_cfg = get_minio_config()
     sf_cfg = get_snowflake_config()
     minio_client = get_minio_client()
@@ -79,7 +95,7 @@ def stage_minio_parquet_to_snowflake(conn, dataset: str = "yellow", year: str = 
         if obj.object_name.endswith(".parquet")
     ]
     if not objects:
-        raise FileNotFoundError(f"No parquet files found in MinIO at s3://{minio_cfg.bucket}/{prefix}")
+        raise FileNotFoundError(f"No parquet files found in RustFS at s3://{minio_cfg.bucket}/{prefix}")
 
     uploaded_files: List[str] = []
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -187,7 +203,7 @@ def build_warehouse_layers(conn, dataset: str = "yellow", year: str = "2024") ->
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Load MinIO Parquet into Snowflake (STAGING/CORE/DATA_WAREHOUSE)")
+    parser = argparse.ArgumentParser(description="Load RustFS Parquet into Snowflake (STAGING/CORE/DATA_WAREHOUSE)")
     parser.add_argument("--dataset", default="yellow", choices=["yellow", "green", "fhv"])
     parser.add_argument("--year", default="2024")
     args = parser.parse_args()

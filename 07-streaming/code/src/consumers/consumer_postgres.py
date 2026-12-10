@@ -1,3 +1,4 @@
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -8,7 +9,7 @@ import psycopg2
 from kafka import KafkaConsumer
 from models import ride_deserializer
 
-server = 'localhost:9092'
+server = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 topic_name = 'rides'
 
 # Connect to PostgreSQL

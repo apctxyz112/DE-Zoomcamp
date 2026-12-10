@@ -4,7 +4,7 @@ video_duration_seconds: 463
 prev_url: 01-data-warehouse-and-snowflake.md
 next_url: 03-snowflake-best-practices.md
 ---
-# Bài 02: Micro-partitions vs Clustering
+# Bài 02 · Phân vùng vi mô và clustering
 
 Ở [Bài 01](01-data-warehouse-and-snowflake.md), chúng ta đã thấy bảng có `CLUSTER BY` giúp giảm mạnh lượng dữ liệu phải quét. Bài này đi sâu vào cơ chế lưu trữ vật lý, so sánh cách **BigQuery (Partitioning + Clustering)** hoạt động với cách **Snowflake (Automatic Micro-partitions + Clustering Keys)** giải quyết cùng bài toán, và bộ tiêu chí quyết định khi nào nên dùng.
 
@@ -114,5 +114,5 @@ Với tập dữ liệu **FHV 2019** (`fhv_tripdata_2019-*.csv`) trong Homework:
 - Đáp án: `CLUSTER BY (TO_DATE("dropOff_datetime"), "dispatching_base_num")` — đặt cột ngày lọc theo khoảng (`BETWEEN`) lên trước, cột mã hãng xe (`IN`) theo sau!
 
 <!-- nav:start -->
-[← Trước: Data Warehouse and Snowflake](01-data-warehouse-and-snowflake.md) · [Tiếp theo: Snowflake Best Practices →](03-snowflake-best-practices.md)
+[← Kho dữ liệu với Snowflake](01-data-warehouse-and-snowflake.md) · [Thực hành tối ưu Snowflake →](03-snowflake-best-practices.md)
 <!-- nav:end -->

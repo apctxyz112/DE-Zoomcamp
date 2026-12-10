@@ -2,68 +2,21 @@
 prev_url: 07-pgadmin.md
 next_url: 09-docker-compose.md
 ---
-# Dockerizing the Ingestion Script
+# 08 · Chạy script nạp bên trong container
 
-Now let's containerize the ingestion script so we can run it in Docker.
+Dùng image ở bài 03 để kiểm tra pipeline có thể chạy với toàn bộ phụ thuộc nằm trong container. Từ thư mục pipeline, đặt tên project Compose là `zoomcamp-m1` để biết chính xác tên mạng:
 
+~~~bash
+docker compose -p zoomcamp-m1 up -d pgdatabase
+docker build -t zoomcamp-taxi:local .
+docker run --rm --network zoomcamp-m1_default zoomcamp-taxi:local --pg-host pgdatabase --year 2021 --month 1 --target-table yellow_taxi_data
+docker compose -p zoomcamp-m1 exec pgdatabase psql -U root -d ny_taxi -c 'SELECT COUNT(*) FROM yellow_taxi_data;'
+~~~
 
-## The Dockerfile
+Nếu bạn đang chạy một stack khác của Module 1 trên cùng cổng 5432, hãy dừng stack đó hoặc dùng đúng project đang có. Tham số `--network` đặt container nạp vào mạng của PostgreSQL. Trong container nạp, `localhost` trỏ về chính container nạp.
 
-The `pipeline/Dockerfile` shows how to containerize the ingestion script:
+**Tự kiểm tra**
 
-```dockerfile
-FROM python:3.13.11-slim
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/
+Xem `docker network inspect zoomcamp-m1_default` và thử giải thích tại sao tên `pgdatabase` vẫn dùng được khi địa chỉ IP container đổi.
 
-WORKDIR /code
-ENV PATH="/code/.venv/bin:$PATH"
-
-COPY pyproject.toml .python-version uv.lock ./
-RUN uv sync --locked
-
-COPY ingest_data.py .
-
-ENTRYPOINT ["uv", "run", "python", "ingest_data.py"]
-```
-
-### Explanation
-
-- `FROM python:3.13.11-slim`: Start with slim Python 3.13 image for smaller size
-- `COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/`: Copy uv binary from official uv image
-- `WORKDIR /code`: Set working directory inside container
-- `ENV PATH="/code/.venv/bin:$PATH"`: Add virtual environment to PATH
-- `COPY pyproject.toml .python-version uv.lock ./`: Copy dependency files first (better caching)
-- `RUN uv sync --locked`: Install all dependencies from lock file (ensures reproducible builds)
-- `COPY ingest_data.py .`: Copy ingestion script
-- `ENTRYPOINT ["uv", "run", "python", "ingest_data.py"]`: Set entry point to run the ingestion script
-
-## Build the Docker Image
-
-```bash
-cd pipeline
-docker build -t taxi_ingest:v001 .
-```
-
-## Run the Containerized Ingestion
-
-```bash
-docker run -it \
-  --network=pg-network \
-  taxi_ingest:v001 \
-    --pg-user=root \
-    --pg-pass=root \
-    --pg-host=pgdatabase \
-    --pg-port=5432 \
-    --pg-db=ny_taxi \
-    --target-table=yellow_taxi_trips
-```
-
-### Important Notes
-
-* We need to provide the network for Docker to find the Postgres container. It goes before the name of the image.
-* Since Postgres is running on a separate container, the host argument will have to point to the container name of Postgres (`pgdatabase`).
-* You can drop the table in pgAdmin beforehand if you want, but the script will automatically replace the pre-existing table.
-
-<!-- nav:start -->
-[← Previous: pgAdmin - Database Management Tool](07-pgadmin.md) · [Next: Docker Compose →](09-docker-compose.md)
-<!-- nav:end -->
+[Tiếp theo: Đọc cấu hình Compose](09-docker-compose.md)
