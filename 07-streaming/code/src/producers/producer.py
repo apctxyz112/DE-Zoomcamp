@@ -1,3 +1,4 @@
+import os
 import dataclasses
 import json
 import sys
@@ -20,7 +21,7 @@ def ride_serializer(ride):
     json_str = json.dumps(ride_dict)
     return json_str.encode('utf-8')
 
-server = 'localhost:9092'
+server = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 
 producer = KafkaProducer(
     bootstrap_servers=[server],

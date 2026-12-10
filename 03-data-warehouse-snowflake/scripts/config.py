@@ -1,4 +1,4 @@
-"""Environment-based configuration for MinIO, Snowflake, and ML serving."""
+"""Environment-based configuration for S3 object storage, Snowflake, and ML serving."""
 
 from __future__ import annotations
 
@@ -34,6 +34,8 @@ class SnowflakeConfig:
     schema_core: str
     schema_dw: str
     stage: str
+    private_key_path: str = ""
+    private_key_passphrase: str = ""
 
     def validate(self) -> None:
         """Raise ValueError if required Snowflake credentials are missing or placeholders."""
@@ -43,8 +45,8 @@ class SnowflakeConfig:
             missing.append("SNOWFLAKE_ACCOUNT")
         if self.user in placeholders:
             missing.append("SNOWFLAKE_USER")
-        if self.password in placeholders:
-            missing.append("SNOWFLAKE_PASSWORD")
+        if self.password in placeholders and not self.private_key_path:
+            missing.append("SNOWFLAKE_PRIVATE_KEY_PATH or SNOWFLAKE_PASSWORD")
         if missing:
             raise ValueError(
                 f"Missing or placeholder Snowflake environment variables: {', '.join(missing)}. "
@@ -54,11 +56,11 @@ class SnowflakeConfig:
 
 def get_minio_config() -> MinIOConfig:
     return MinIOConfig(
-        endpoint=os.getenv("MINIO_ENDPOINT", "localhost:9000"),
-        access_key=os.getenv("MINIO_ROOT_USER", "minioadmin"),
-        secret_key=os.getenv("MINIO_ROOT_PASSWORD", "minioadmin"),
-        secure=os.getenv("MINIO_SECURE", "false").lower() == "true",
-        bucket=os.getenv("MINIO_BUCKET", "nyc-taxi-lake"),
+        endpoint=os.getenv("S3_ENDPOINT", os.getenv("MINIO_ENDPOINT", "localhost:19000")),
+        access_key=os.getenv("S3_ACCESS_KEY", os.getenv("MINIO_ROOT_USER", "minioadmin")),
+        secret_key=os.getenv("S3_SECRET_KEY", os.getenv("MINIO_ROOT_PASSWORD", "minioadmin")),
+        secure=os.getenv("S3_SECURE", os.getenv("MINIO_SECURE", "false")).lower() == "true",
+        bucket=os.getenv("S3_BUCKET", os.getenv("MINIO_BUCKET", "nyc-taxi-lake")),
     )
 
 
@@ -74,6 +76,8 @@ def get_snowflake_config() -> SnowflakeConfig:
         schema_core=os.getenv("SNOWFLAKE_SCHEMA_CORE", "CORE"),
         schema_dw=os.getenv("SNOWFLAKE_SCHEMA_DW", "DATA_WAREHOUSE"),
         stage=os.getenv("SNOWFLAKE_STAGE", "TAXI_STAGE"),
+        private_key_path=os.getenv("SNOWFLAKE_PRIVATE_KEY_PATH", ""),
+        private_key_passphrase=os.getenv("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", ""),
     )
 
 

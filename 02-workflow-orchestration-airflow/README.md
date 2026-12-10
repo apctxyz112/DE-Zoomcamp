@@ -31,7 +31,7 @@ Bạn sẽ lấy dữ liệu NYC Taxi, nạp một tháng vào PostgreSQL, chạ
 
 Tài liệu học song song: [Module 2 của Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/7cd81ea554641cb389204a509a1273f58ca8e33b/02-workflow-orchestration/README.md).
 
-Service Compose mang tên `minio` và các biến trong repo giữ tiền tố `MINIO_*`. Image chạy thực tế là **RustFS**, được gọi qua thư viện Python `minio` bằng giao thức S3.
+Service Compose mang tên `rustfs`, có alias DNS `minio`. Các biến hiện có dùng tiền tố `MINIO_*`. Image chạy thực tế là **RustFS**, được gọi qua thư viện Python `minio` bằng giao thức S3.
 
 ## Bắt đầu sau khi clone repo
 
@@ -45,7 +45,7 @@ docker compose up -d --build airflow-webserver airflow-scheduler pgadmin
 docker compose ps -a
 ```
 
-Ở Windows local, tạo `.env` bằng PowerShell theo [bài 03](03-installing-airflow.md) rồi dùng cùng các lệnh Docker. Trong Codespaces, mở cổng 8080 qua tab **Ports**. Tên đăng nhập lab của Airflow là `airflow` / `airflow`. Chạy các bài 01–09 với stack này. Chỉ bật `minio` ở bài 10 và `ollama` ở bài 16. Snowflake cần tài khoản và có thể sử dụng credits. Học với một tháng Green trước.
+Ở Windows local, tạo `.env` bằng PowerShell theo [bài 03](03-installing-airflow.md) rồi dùng cùng các lệnh Docker. Trong Codespaces, mở cổng 8080 qua tab **Ports**. Tên đăng nhập lab của Airflow là `airflow` / `airflow`. Chạy các bài 01–09 với stack này. Chỉ bật `rustfs` ở bài 10 và `ollama` ở bài 16. Snowflake cần tài khoản và có thể sử dụng credits. Học với một tháng Green trước.
 
 ## Tìm code theo nơi xử lý
 

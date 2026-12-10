@@ -24,7 +24,7 @@ def create_events_source_kafka(t_env):
             WATERMARK for event_timestamp as event_timestamp - INTERVAL '5' SECOND
         ) WITH (
             'connector' = 'kafka',
-            'properties.bootstrap.servers' = 'redpanda:29092',
+            'properties.bootstrap.servers' = 'kafka:29092',
             'topic' = 'rides',
             'scan.startup.mode' = 'latest-offset',
             'properties.auto.offset.reset' = 'latest',

@@ -1,5 +1,5 @@
 ---
-prev_url: 02-redpanda.md
+prev_url: 02-kafka.md
 next_url: 04-consume-messages-with-python.md
 ---
 # Produce messages to Kafka
@@ -214,5 +214,5 @@ took 10.23 seconds
 ```
 
 <!-- nav:start -->
-[← Previous: Redpanda - a Kafka-compatible broker](02-redpanda.md) · [Next: Consume messages with Python →](04-consume-messages-with-python.md)
+[← Previous: Apache Kafka](02-kafka.md) · [Next: Consume messages with Python →](04-consume-messages-with-python.md)
 <!-- nav:end -->

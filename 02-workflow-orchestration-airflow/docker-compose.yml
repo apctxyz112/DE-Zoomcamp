@@ -139,8 +139,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  minio:
-    image: rustfs/rustfs:latest
+  rustfs:
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
       RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
@@ -153,6 +153,9 @@ services:
       - "9001:9001"
     volumes:
       - minio_data:/data
+    networks:
+      default:
+        aliases: [minio]
     restart: unless-stopped
 
   ollama:

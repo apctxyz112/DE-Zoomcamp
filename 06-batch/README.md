@@ -1,4 +1,4 @@
-# Batch Processing
+# Batch Processing với Spark và RustFS
 
 ## Units
 
@@ -14,10 +14,9 @@
 10. [Joins in Spark](10-joins-in-spark.md) - Compare sort merge joins for two large tables with broadcast joins for a large table and a small lookup table.
 11. [Operations on Spark RDDs](11-operations-on-spark-rdds.md) - Rebuild the green revenue query with RDD filter, map, and reduceByKey, then convert the result back to a DataFrame.
 12. [Spark RDD mapPartition](12-spark-rdd-mappartition.md) - Use mapPartitions to apply a model to each partition of a taxi dataset as a pandas DataFrame.
-13. [Connecting to Google Cloud Storage](13-connecting-to-google-cloud-storage.md) - Upload taxi parquet files to Google Cloud Storage and configure a local Spark session to read from the bucket.
+13. [Đọc và ghi Parquet trong RustFS](13-spark-rustfs.md) · Chạy Spark với Hadoop S3A trên dữ liệu Module 3.
 14. [Creating a Local Spark Cluster](14-creating-a-local-spark-cluster.md) - Run a standalone Spark cluster with a master and worker, convert the notebook to a script, and submit it with spark-submit.
-15. [Setting up a Dataproc Cluster](15-setting-up-a-dataproc-cluster.md) - Create a Dataproc cluster and submit the Spark job from the web UI and with gcloud, after granting the needed role.
-16. [Connecting Spark to BigQuery](16-connecting-spark-to-bigquery.md) - Write Spark job output directly to a BigQuery table using the BigQuery connector and a temporary GCS bucket.
+15. [Nạp kết quả Spark vào Snowflake](16-spark-output-snowflake.md) · Đưa part Parquet vào Internal Stage, COPY và đối chiếu SQL.
 
 Units 11 and 12 cover RDDs, which the module marks optional, as is the taxi-data
 preparation in unit 6 and the guided Linux install in unit 3.

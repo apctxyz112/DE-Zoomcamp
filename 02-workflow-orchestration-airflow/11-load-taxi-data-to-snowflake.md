@@ -74,5 +74,5 @@ Log `load_to_snowflake` cho biết bước gặp lỗi là tải object, PUT, CO
 **Tự kiểm tra:** Vì sao task cleanup xóa được CSV ở scheduler trong lúc task Snowflake vẫn chạy? Task Snowflake nhận object key qua XCom và tải bản riêng từ S3. File trong Snowflake Internal Stage và file S3 là hai bản ở hai hệ thống.
 
 <!-- nav:start -->
-[← Trước: Setup MinIO and Snowflake](10-setup-minio-and-snowflake.md) · [Tiếp theo: ELT Workflow: Schedule, Backfill & dbt →](12-schedule-and-backfill-full-dataset.md)
+[← Trước: Setup RustFS and Snowflake](10-setup-minio-and-snowflake.md) · [Tiếp theo: ELT Workflow: Schedule, Backfill & dbt →](12-schedule-and-backfill-full-dataset.md)
 <!-- nav:end -->

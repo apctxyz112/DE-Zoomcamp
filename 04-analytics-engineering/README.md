@@ -1,5 +1,8 @@
 # Analytics Engineering
 
+
+**Thực hành chính:** [dbt Core trên Snowflake và báo cáo Power BI](snowflake-power-bi.md). Dùng cặp bảng taxi RAW của Module 2, chạy project `taxi_rides_ny`, rồi đối chiếu mart doanh thu theo tháng với Power BI Desktop. Các bài dưới đây giúp bạn đọc cấu trúc project, macro và tests.
+
 ## Units
 
 1. [Analytics Engineering Basics](01-analytics-engineering-basics.md) - Introduce analytics engineering, the gap between data engineers and analysts, ETL versus ELT, and dimensional modeling.

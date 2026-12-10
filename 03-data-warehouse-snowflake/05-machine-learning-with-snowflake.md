@@ -17,7 +17,7 @@ Khi chuyển sang **Snowflake**, cần lưu ý một điểm khác biệt kỹ t
 ## 1. Quy trình phát triển một mô hình Machine Learning
 
 Một vòng đời ML chuẩn gồm các bước:
-1. **Thu thập & chuẩn bị dữ liệu**: Đã hoàn tất ở các bài trước (dữ liệu Yellow Taxi nằm trong MinIO Parquet & Snowflake `DATA_WAREHOUSE`).
+1. **Thu thập & chuẩn bị dữ liệu**: Đã hoàn tất ở các bài trước (dữ liệu Yellow Taxi nằm trong RustFS Parquet & Snowflake `DATA_WAREHOUSE`).
 2. **Chọn thuật toán phù hợp**:
    - Dự đoán một **con số liên tục** (doanh số, giá cổ phiếu, tiền tip `tip_amount`) → dùng **Linear Regression** (hoặc Ridge/Lasso, Boosted Trees, DNN Regressor).
    - Phân cụm khách hàng → dùng K-Means.
@@ -88,7 +88,7 @@ Trong [ml/train_tip_model.py](ml/train_tip_model.py), hàm `train_and_evaluate` 
 ## 5. Cách chạy thực hành
 
 ### Cách 1: Chạy qua Airflow UI
-Bật và trigger DAG [`03_train_tip_model`](dags/dag_03_train_tip_model.py) trên http://localhost:8080.
+Bật và trigger DAG [`03_train_tip_model`](dags/dag_03_train_tip_model.py) trên http://localhost:18080.
 
 ### Cách 2: Chạy trực tiếp bằng Python CLI
 ```powershell

@@ -20,7 +20,7 @@ units:
     path: 08-scheduling-and-backfills.md
   - title: "ETL vs ELT"
     path: 09-etl-vs-elt.md
-  - title: "Setup MinIO and Snowflake"
+  - title: "Setup RustFS and Snowflake"
     path: 10-setup-minio-and-snowflake.md
   - title: "ELT Workflow: Load Taxi Data to Snowflake"
     path: 11-load-taxi-data-to-snowflake.md

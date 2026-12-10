@@ -24,6 +24,8 @@ cohorts:
 description: |
   Data Engineering Zoomcamp is a free, intensive course that takes you from data engineering fundamentals to building production-grade data pipelines with industry-standard tools. No previous data engineering experience is required.
 
+  The repository's lab syllabus runs on Docker, Airflow, RustFS (S3), Snowflake, dbt, Spark, Kafka, Flink, and Power BI. Start with the module links in the repository README.
+
   The course runs for ten weeks: seven weeks of modules covering containerization and infrastructure as code, workflow orchestration, data warehousing, analytics engineering, batch processing, and streaming, followed by three weeks for a final project. Each module has video lectures, reading material, and a homework assignment.
 outcome: Build production-grade data pipelines with industry-standard tools, starting from data engineering fundamentals.
 starting_point: You are new to data engineering and want to understand how production data pipelines fit together.

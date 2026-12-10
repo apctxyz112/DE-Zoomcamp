@@ -143,7 +143,7 @@ NAME                  IMAGE                           SERVICE        STATUS
 workshop-jobmanager   pyflink-workshop                jobmanager     Up
 workshop-taskmanager  pyflink-workshop                taskmanager    Up
 workshop-postgres     postgres:18                     postgres       Up
-workshop-redpanda     redpandadata/redpanda:v25.3.9   redpanda       Up
+workshop-kafka        apache/kafka:4.1.2              kafka       Up
 ```
 
 Check the Flink dashboard at [http://localhost:8081](http://localhost:8081) -

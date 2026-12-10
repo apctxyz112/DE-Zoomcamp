@@ -1,9 +1,9 @@
-# Streaming
+# Streaming với Kafka, Flink và RustFS
 
 ## Units
 
 1. [PyFlink: Stream Processing Workshop](01-introduction.md) - Introduce the PyFlink streaming workshop that builds a producer, Kafka-compatible broker, consumer, and Flink pipeline into PostgreSQL.
-2. [Redpanda - a Kafka-compatible broker](02-redpanda.md) - Start a Redpanda broker in Docker Compose and learn how its internal and external listener addresses work.
+2. [Apache Kafka trên Docker](02-kafka.md) · Khởi động Kafka KRaft, tạo topic và đọc địa chỉ listener.
 3. [Produce messages to Kafka](03-produce-messages-to-kafka.md) - Produce taxi ride events from a Python script to a Kafka topic using a dataclass and JSON serializer.
 4. [Consume messages with Python](04-consume-messages-with-python.md) - Consume taxi ride messages from Kafka in Python and deserialize them back into Ride objects.
 5. [Save events to PostgreSQL](05-save-events-to-postgresql.md) - Write consumed ride events into a PostgreSQL table with psycopg2 and see the limits of a plain consumer.
@@ -17,12 +17,14 @@
 13. [Cleanup](13-cleanup.md) - Stop the streaming workshop containers and optionally remove the PostgreSQL data volume.
 14. [Q&A](14-questions-and-answers.md) - Answer common questions on Flink job recovery, lateness, streaming versus micro-batch, and production job submission.
 
+15. [Ghi sự kiện vào RustFS](kafka-flink-rustfs.md) · Kiểm tra Kafka offset, Flink checkpoint và file raw. Nối sang Spark để viết Parquet.
+
 ## Homework
 
 
 ## Workshop code
 
-* [`code/`](code/) — the PyFlink workshop project (Redpanda, Python, Flink, PostgreSQL)
+* [`code/`](code/) — the PyFlink workshop project (Kafka, Python, Flink, RustFS, PostgreSQL)
 
 ## Optional material
 

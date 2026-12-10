@@ -1,7 +1,7 @@
 schema_version: 2
 content_id: 298d9162-f7db-448a-b606-c477902a0503
 title: "Batch Processing"
-summary: "Process taxi data at scale with Spark, PySpark, and Spark SQL."
+summary: "Process taxi Parquet with Spark and RustFS, then load aggregates into Snowflake."
 units:
   - content_id: b752089b-6bf1-472a-a043-01dfe45a9c95
     title: "Introduction to Batch Processing"
@@ -40,14 +40,10 @@ units:
     title: "Spark RDD mapPartition"
     path: 12-spark-rdd-mappartition.md
   - content_id: f3c4ae39-6b2d-4ad3-b38f-5f2d6ada469f
-    title: "Connecting to Google Cloud Storage"
-    path: 13-connecting-to-google-cloud-storage.md
+    title: "Read and write Parquet on RustFS"
+    path: 13-spark-rustfs.md
   - content_id: 0adbd1ec-232f-4b5b-86c8-09dfcd4dacf7
     title: "Creating a Local Spark Cluster"
     path: 14-creating-a-local-spark-cluster.md
-  - content_id: 340be5ad-a530-4607-ae0b-0410522eed48
-    title: "Setting up a Dataproc Cluster"
-    path: 15-setting-up-a-dataproc-cluster.md
-  - content_id: 78bd0206-e7fa-48ab-98f4-ac1e7f9c44bd
-    title: "Connecting Spark to BigQuery"
-    path: 16-connecting-spark-to-bigquery.md
+  - title: "Load Spark output into Snowflake"
+    path: 16-spark-output-snowflake.md

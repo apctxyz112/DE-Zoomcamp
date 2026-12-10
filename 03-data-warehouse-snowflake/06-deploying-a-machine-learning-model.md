@@ -79,7 +79,7 @@ Quan sát kết quả trả về: tiền tip dự đoán **giảm mạnh xuống
 ## 4. Tổng kết Module 03
 
 Vậy là bạn đã hoàn thành trọn vẹn vòng lặp kỹ thuật của Module 03 trên stack mới:
-1. Tải & chuẩn hóa dữ liệu NYC Taxi bằng **Python + `dlt` → MinIO (`raw/` → `bronze/` → `parquet/`)**.
+1. Tải & chuẩn hóa dữ liệu NYC Taxi bằng **Python + `dlt` → RustFS (`raw/` → `bronze/` → `parquet/`)**.
 2. Điều phối bằng **Apache Airflow** và nạp vào **Snowflake (`STAGING` → `CORE` → `DATA_WAREHOUSE`)**.
 3. Hiểu rõ **Micro-partitions**, **Clustering Keys (`CLUSTER BY`)**, **Columnar Storage** và cách tối ưu chi phí/hiệu năng.
 4. Huấn luyện mô hình dự đoán tiền tip (`LinearRegression` + `Ridge` tuning) và đóng gói thành **FastAPI service** chạy trong Docker.

@@ -1,6 +1,6 @@
 schema_version: 2
-title: "Data Warehousing (MinIO & Snowflake)"
-summary: "Query and optimize analytical data in Snowflake with Micro-partitions, Clustering Keys, MinIO Data Lake, Airflow, and Python ML."
+title: "Data Warehousing (RustFS & Snowflake)"
+summary: "Query and optimize analytical data in Snowflake with Micro-partitions, Clustering Keys, RustFS Data Lake, Airflow, and Python ML."
 units:
   - title: "Data Warehouse and Snowflake"
     path: 01-data-warehouse-and-snowflake.md

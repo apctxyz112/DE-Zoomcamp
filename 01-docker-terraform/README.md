@@ -1,4 +1,6 @@
-# Containerization and Infrastructure as Code
+# Docker, PostgreSQL và Terraform
+
+Bắt đầu với Python, Docker Engine và PostgreSQL. Bài cuối tạo một kho RustFS cục bộ để bạn hiểu cách ứng dụng truy cập object storage trong các module tiếp theo. [Docker trên Windows và Codespaces](../02-workflow-orchestration-airflow/docker-thuc-hanh.md)
 
 ## Units
 
@@ -14,15 +16,14 @@
 10. [SQL Refresher](10-sql-refresher.md) - Practice SQL joins, data quality checks, grouping, and ordering on the taxi and zones tables.
 11. [Cleanup](11-cleanup.md) - Remove Docker containers, images, volumes, networks, and local files to free disk space after the workshop.
 12. [Terraform Overview](12-terraform-overview.md) - Explain Terraform concepts, files, declarations, and the init, plan, apply, and destroy workflow.
-13. [GCP Overview](13-gcp-overview.md) - Set up a Google Cloud project, service account, and credentials with the roles needed for GCS and BigQuery.
+13. [Terraform và RustFS](13-terraform-docker-rustfs.md) · Tạo Docker network, image, container và volume qua HCL.
 
 ## Homework
 
 
 ## Setup guides
 
-* [Terraform and GCP setup](setup/terraform-and-gcp-setup.md)
-* [Terraform and GCP on Windows](setup/terraform-on-windows.md)
+* [RustFS với Terraform và Docker](terraform/local_rustfs/)
 
 ## Workshop code
 

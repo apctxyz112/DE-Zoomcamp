@@ -1,14 +1,14 @@
 schema_version: 2
 content_id: 0fb59d16-56e8-4c97-a433-1ff6e90c0cf7
 title: "Streaming"
-summary: "Produce, consume, and process streaming data with Kafka-compatible tools, Python, and Flink."
+summary: "Produce Kafka events, process them with Flink, and store raw events in RustFS."
 units:
   - content_id: 1f2dafad-c69f-4177-be26-1a7b7363ccb3
     title: "PyFlink: Stream Processing Workshop"
     path: 01-introduction.md
   - content_id: 061ee0fa-ff25-42bb-ae6a-1dd86577a5ac
-    title: "Redpanda - a Kafka-compatible broker"
-    path: 02-redpanda.md
+    title: "Apache Kafka on Docker"
+    path: 02-kafka.md
   - content_id: b646bef5-3e1b-4a32-9f5c-041e78b8e871
     title: "Produce messages to Kafka"
     path: 03-produce-messages-to-kafka.md
@@ -45,3 +45,6 @@ units:
   - content_id: 07960502-72fb-4f51-903a-14c13ce524db
     title: "Q&A"
     path: 14-questions-and-answers.md
+
+  - title: "Write Kafka events to RustFS with Flink"
+    path: kafka-flink-rustfs.md

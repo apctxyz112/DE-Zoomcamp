@@ -1,8 +1,8 @@
 ---
 video_url: https://www.youtube.com/watch?v=YDUgFeHQzJU
 video_duration_seconds: 5553
-prev_url: ../06-batch/16-connecting-spark-to-bigquery.md
-next_url: 02-redpanda.md
+prev_url: ../06-batch/16-spark-output-snowflake.md
+next_url: 02-kafka.md
 ---
 # PyFlink: Stream Processing Workshop
 
@@ -18,7 +18,7 @@ We'll use NYC yellow taxi trip data as our data source.
 What we'll build by the end:
 
 ```
-Producer (Python) -> Kafka (Redpanda) -> Flink -> PostgreSQL
+Producer (Python) -> Apache Kafka -> Flink -> PostgreSQL
 ```
 
 
@@ -39,5 +39,5 @@ The units that follow walk through building everything from scratch - you can
 follow along step by step or study the existing files and run the commands.
 
 <!-- nav:start -->
-[← Previous: Connecting Spark to BigQuery](../06-batch/16-connecting-spark-to-bigquery.md) · [Next: Redpanda - a Kafka-compatible broker →](02-redpanda.md)
+[← Previous: Load Spark output into Snowflake](../06-batch/16-spark-output-snowflake.md) · [Next: Apache Kafka →](02-kafka.md)
 <!-- nav:end -->

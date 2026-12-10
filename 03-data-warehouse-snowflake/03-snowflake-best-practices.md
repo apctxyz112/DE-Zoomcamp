@@ -27,7 +27,7 @@ Trong mô hình Cloud Data Warehouse, câu query rẻ hơn gần như luôn là 
    - Như đã chứng minh ở [Bài 02](02-micro-partitions-vs-clustering.md), Clustering giúp bỏ qua phần lớn micro-partitions không liên quan.
 4. **Hạn chế nạp dữ liệu kiểu Streaming Insert từng dòng nhỏ lẻ**:
    - Nạp từng dòng đơn lẻ liên tục vừa đắt (BigQuery Streaming Insert tính phí riêng; Snowflake `INSERT` đơn lẻ tạo ra hàng loạt micro-partitions siêu nhỏ gây phân mảnh).
-   - Thay vào đó, hãy gom thành file Parquet theo lô (qua MinIO / Airflow / Snowpipe) rồi dùng `COPY INTO`.
+   - Thay vào đó, hãy gom thành file Parquet theo lô (qua RustFS / Airflow / Snowpipe) rồi dùng `COPY INTO`.
 5. **Materialize kết quả trung gian**:
    - Nếu bạn có một CTE (`WITH ...`) phức tạp được dùng lặp đi lặp lại trong nhiều bước phân tích tiếp theo, hãy lưu kết quả đó thành một bảng vật lý (ở `CORE` hoặc `DATA_WAREHOUSE`, hoặc dùng `dbt` ở Module 4) thay vì để mỗi query sau phải tính lại từ đầu.
 6. **Tận dụng Query Result Cache**:

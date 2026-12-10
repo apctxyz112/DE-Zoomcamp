@@ -9,15 +9,15 @@ next_url: 11-load-taxi-data-to-snowflake.md
 ## 1. Khởi động RustFS và phân biệt ba tên
 
 ```bash
-docker compose up -d minio
-docker compose ps minio
-docker compose logs --tail=50 minio
+docker compose up -d --remove-orphans rustfs
+docker compose ps rustfs
+docker compose logs --tail=50 rustfs
 ```
 
 | Tên | Vai trò |
 | --- | --- |
 | `rustfs/rustfs` | Image của server lưu trữ S3-compatible |
-| `minio` | Tên service cũ được giữ trong Compose, do đó là hostname nội bộ |
+| `rustfs` / `minio` | Tên service và alias nội bộ tương thích với cấu hình hiện có |
 | `minio` Python package | Client ký và gửi yêu cầu S3 tới server |
 
 Mở console qua host port `9001` của Docker. Trong Codespaces mở URL riêng từ tab **Ports**. Dùng `MINIO_ROOT_USER` và `MINIO_ROOT_PASSWORD` trong `.env`. Airflow gọi S3 API ở `minio:9000`. Console 9001 dùng cho trình duyệt. Bucket giống vùng chứa object, key `green/2020/file.csv` là tên object, với dấu `/` làm tiền tố hiển thị như thư mục. Dữ liệu nằm trong volume `minio_data`.
@@ -64,7 +64,7 @@ Nếu dùng Docker Desktop, chạy OpenSSL trong môi trường bạn dùng đ�
 ## 3. Nạp lại biến và chạy hai DAG
 
 ```bash
-docker compose up -d airflow-webserver airflow-scheduler minio
+docker compose up -d airflow-webserver airflow-scheduler rustfs
 ```
 
 1. Trigger `06_env_and_connections_check`. `check_env_vars` hiển thị cấu hình thường. Sau đó `test_minio_connection` liệt kê bucket còn `test_snowflake_connection` kiểm tra user, role và warehouse. Preflight kết nối trước khi chọn schema RAW vì schema đó có thể chưa tồn tại.

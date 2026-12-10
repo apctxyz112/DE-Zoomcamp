@@ -1,7 +1,7 @@
 schema_version: 2
 content_id: c7a2f290-c7f0-4393-9914-f26280a042c6
 title: "Containerization and Infrastructure as Code"
-summary: "Run data pipelines and PostgreSQL in Docker, then provision cloud infrastructure with Terraform."
+summary: "Run data pipelines and PostgreSQL in Docker, then provision local RustFS infrastructure with Terraform."
 units:
   - content_id: 940c1ee5-8a9c-4485-b944-09afbc030e5b
     title: "Introduction to Docker"
@@ -40,5 +40,5 @@ units:
     title: "Terraform Overview"
     path: 12-terraform-overview.md
   - content_id: 72d444af-5b90-4d40-9204-630d0e11aa1a
-    title: "GCP Overview"
-    path: 13-gcp-overview.md
+    title: "Provision RustFS with Terraform"
+    path: 13-terraform-docker-rustfs.md

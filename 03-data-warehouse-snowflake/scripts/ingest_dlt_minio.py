@@ -1,5 +1,5 @@
 """
-Ingest NYC Taxi Parquet data using Python + dlt metadata tracking into MinIO
+Ingest NYC Taxi Parquet data using Python + dlt metadata tracking into RustFS
 organized by Raw / Bronze / Parquet layers.
 
 Replaces: 03-data-warehouse/load_yellow_taxi_data.py & DLT_upload_to_GCP.ipynb
@@ -44,9 +44,9 @@ def ensure_minio_bucket(client: Optional[Minio] = None, bucket_name: Optional[st
     bucket = bucket_name or cfg.bucket
     if not client.bucket_exists(bucket):
         client.make_bucket(bucket)
-        logger.info("Created MinIO bucket: %s", bucket)
+        logger.info("Created RustFS bucket: %s", bucket)
     else:
-        logger.info("MinIO bucket exists: %s", bucket)
+        logger.info("RustFS bucket exists: %s", bucket)
     return bucket
 
 
@@ -132,7 +132,7 @@ def upload_layers_to_minio(
     client: Optional[Minio] = None,
     bucket: Optional[str] = None,
 ) -> Dict[str, str]:
-    """Upload raw, bronze, and analytical parquet objects to MinIO."""
+    """Upload raw, bronze, and analytical parquet objects to RustFS."""
     client = client or get_minio_client()
     bucket = ensure_minio_bucket(client, bucket)
     ingest_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -145,7 +145,7 @@ def upload_layers_to_minio(
     client.fput_object(bucket, bronze_key, str(bronze_path), content_type="application/octet-stream")
     client.fput_object(bucket, parquet_key, str(raw_path), content_type="application/octet-stream")
 
-    logger.info("Uploaded to MinIO bucket '%s': %s, %s, %s", bucket, raw_key, bronze_key, parquet_key)
+    logger.info("Uploaded to RustFS bucket '%s': %s, %s, %s", bucket, raw_key, bronze_key, parquet_key)
     return {"raw_key": raw_key, "bronze_key": bronze_key, "parquet_key": parquet_key}
 
 
@@ -182,7 +182,7 @@ def run_ingestion(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ingest NYC Taxi Parquet into MinIO (Raw/Bronze/Parquet)")
+    parser = argparse.ArgumentParser(description="Ingest NYC Taxi Parquet into RustFS (Raw/Bronze/Parquet)")
     parser.add_argument("--dataset", default="yellow", choices=["yellow", "green", "fhv"], help="Taxi dataset")
     parser.add_argument("--year", default=get_taxi_year(), help="Year (e.g. 2024)")
     parser.add_argument("--months", default=",".join(get_taxi_months()), help="Comma-separated months, e.g. 01,02")

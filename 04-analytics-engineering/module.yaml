@@ -1,7 +1,7 @@
 schema_version: 2
 content_id: 39e35eb5-0eae-43a0-b020-8147a3dde16d
 title: "Analytics Engineering"
-summary: "Transform, test, and document warehouse models with dbt."
+summary: "Transform and test Snowflake models with dbt and publish a Power BI report."
 units:
   - content_id: a8547e47-1a29-4921-a41d-281ce5ae5672
     title: "Analytics Engineering Basics"
@@ -36,3 +36,6 @@ units:
   - content_id: 91ef7e7a-5bc7-4bbf-9247-b0d9cf638a75
     title: "dbt Commands"
     path: 11-dbt-commands.md
+
+  - title: "dbt on Snowflake and Power BI"
+    path: snowflake-power-bi.md

@@ -1,3 +1,5 @@
+{% set numeric_type = 'number(18, 4)' if target.type == 'snowflake' else 'numeric' %}
+
 with source as (
     select * from {{ source('raw', 'yellow_tripdata') }}
 ),
@@ -17,16 +19,16 @@ renamed as (
         -- trip info
         cast(store_and_fwd_flag as string) as store_and_fwd_flag,
         cast(passenger_count as integer) as passenger_count,
-        cast(trip_distance as numeric) as trip_distance,
+        cast(trip_distance as {{ numeric_type }}) as trip_distance,
 
         -- payment info
-        cast(fare_amount as numeric) as fare_amount,
-        cast(extra as numeric) as extra,
-        cast(mta_tax as numeric) as mta_tax,
-        cast(tip_amount as numeric) as tip_amount,
-        cast(tolls_amount as numeric) as tolls_amount,
-        cast(improvement_surcharge as numeric) as improvement_surcharge,
-        cast(total_amount as numeric) as total_amount,
+        cast(fare_amount as {{ numeric_type }}) as fare_amount,
+        cast(extra as {{ numeric_type }}) as extra,
+        cast(mta_tax as {{ numeric_type }}) as mta_tax,
+        cast(tip_amount as {{ numeric_type }}) as tip_amount,
+        cast(tolls_amount as {{ numeric_type }}) as tolls_amount,
+        cast(improvement_surcharge as {{ numeric_type }}) as improvement_surcharge,
+        cast(total_amount as {{ numeric_type }}) as total_amount,
         cast(payment_type as integer) as payment_type
 
     from source

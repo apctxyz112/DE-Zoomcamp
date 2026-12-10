@@ -15,10 +15,12 @@ x-airflow-common:
     AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session'
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
     PYTHONPATH: /opt/airflow
+    S3_ENDPOINT: ${S3_CONTAINER_ENDPOINT:-rustfs:9000}
   volumes:
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
     - ./sql:/opt/airflow/sql
+    - ./secrets:/opt/airflow/secrets:ro
     - ./ml:/opt/airflow/ml
     - ./models:/opt/airflow/models
     - ./data:/opt/airflow/data
@@ -32,7 +34,7 @@ volumes:
     driver: local
   airflow_logs:
     driver: local
-  minio_data:
+  rustfs_data:
     driver: local
 
 services:
@@ -63,6 +65,7 @@ services:
     command:
       - -c
       - |
+        set -e
         airflow db migrate
         airflow users create \
           --username "${AIRFLOW_WWW_USER_USERNAME:-airflow}" \
@@ -80,7 +83,7 @@ services:
     <<: *airflow-common
     command: webserver
     ports:
-      - "${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
+      - "${AIRFLOW_WEBSERVER_PORT:-18080}:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 30s
@@ -109,25 +112,23 @@ services:
       airflow-init:
         condition: service_completed_successfully
 
-  # ----------------------------------------------------------------------------
-  # 5. MinIO (Data Lake: raw / bronze / parquet - API: 9000, Console: 9001)
-  # ----------------------------------------------------------------------------
-  minio:
-    image: minio/minio:RELEASE.2024-11-07T00-52-20Z
-    command: server /data --console-address ":9001"
+  rustfs:
+    image: rustfs/rustfs:1.0.7
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-${MINIO_ROOT_USER:-minioadmin}}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-${MINIO_ROOT_PASSWORD:-minioadmin}}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_VOLUMES: /data
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${S3_API_PORT:-19000}:9000"
+      - "${S3_CONSOLE_PORT:-19001}:9001"
     volumes:
-      - minio_data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
+      - rustfs_data:/data
+    networks:
+      default:
+        aliases: [minio]
     restart: unless-stopped
 
   # ----------------------------------------------------------------------------

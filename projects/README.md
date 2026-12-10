@@ -1,5 +1,8 @@
 ## Course Project
 
+[Bài tổng hợp của lộ trình Airflow, RustFS và Snowflake](huong-dan-du-an.md) · Chọn nhánh batch hoặc streaming và tự đối chiếu dashboard với SQL.
+
+
 [🎥 Projects how-to (watch it!)](https://www.youtube.com/watch?v=BL0E8xO8OnE)
 
 
