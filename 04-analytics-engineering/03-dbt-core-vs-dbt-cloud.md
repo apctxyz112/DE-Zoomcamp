@@ -50,17 +50,9 @@ next_url: 04-dbt-project-structure.md
   - **VS Code** using the official dbt Labs extension
 - Both options are backed by the same Fusion engine
 
-## Course Decisions & Recommendations
-- This course uses **DuckDB + dbt Core** (local, via VS Code) because:
-  - It forces learners to understand what's actually happening under the hood
-  - dbt Cloud abstracts a lot away — understanding Core first makes Cloud easier to pick up later
-- If you follow along with dbt Cloud + BigQuery, the concepts transfer well
-- dbt Labs' own documentation and courses are excellent resources for learning dbt Cloud specifically → [dbt Developer Hub](https://docs.getdbt.com)
-- **Bottom line:** It doesn't matter much which one you learn first — especially as a consultant, you'll likely use both. Focus on the shared fundamentals.
+## Course setup
 
----
-
-*Note: This document was last updated February 2026. For the latest information on dbt Fusion and adapter support, always consult the official dbt documentation.*
+Use dbt Core with the Snowflake adapter from VS Code or a Codespaces terminal. The [Snowflake lab](snowflake-power-bi.md) walks through the profile, source tables, models, and tests.
 
 <!-- nav:start -->
 [← Previous: What is dbt?](02-what-is-dbt.md) · [Next: dbt Project Structure →](04-dbt-project-structure.md)

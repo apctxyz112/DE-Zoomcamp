@@ -9,7 +9,7 @@
 Hãy tưởng tượng một dàn nhạc giao hưởng: có violon, cello, sáo, trống, kèn... Mỗi nhạc cụ chơi một phần khác nhau, nhưng để tạo nên một bản nhạc hoàn chỉnh, tất cả phải vào đúng nhịp và đúng thời điểm dưới sự chỉ huy của **nhạc trưởng (Conductor)**.
 
 Trong Data Engineering, hệ thống dữ liệu của bạn cũng giống như một dàn nhạc:
-- **Các "nhạc cụ"**: Python script tải dữ liệu từ API, MinIO lưu trữ file thô, PostgreSQL/Snowflake làm nơi lưu trữ & phân tích, DuckDB truy vấn nhanh, dbt biến đổi dữ liệu.
+- **Các "nhạc cụ"**: Python script tải dữ liệu từ API, RustFS lưu trữ file thô, PostgreSQL/Snowflake làm nơi lưu trữ & phân tích, DuckDB truy vấn nhanh, dbt biến đổi dữ liệu.
 - **"Nhạc trưởng"**: **Workflow Orchestrator** (trong module này là **Apache Airflow**).
 
 Nếu không có Orchestrator, bạn sẽ phải tự chạy thủ công từng script, hoặc viết hàng loạt `cron job` rời rạc trên server — dẫn đến rất nhiều vấn đề khi hệ thống lớn lên.

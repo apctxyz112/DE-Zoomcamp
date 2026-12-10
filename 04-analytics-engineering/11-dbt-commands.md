@@ -2,7 +2,7 @@
 video_url: https://www.youtube.com/watch?v=t4OeWHW3SsA
 video_duration_seconds: 1004
 prev_url: 10-dbt-packages.md
-next_url: ../05-data-platforms/01-introduction.md
+next_url: snowflake-power-bi.md
 ---
 # dbt Commands
 
@@ -203,5 +203,5 @@ Storing those JSON artifacts persistently is also just good practice in general 
 > 📄 [Node selection syntax — docs](https://docs.getdbt.com/reference/node-selection/syntax)
 
 <!-- nav:start -->
-[← Previous: dbt Packages](10-dbt-packages.md) · [Next: Introduction to Bruin →](../05-data-platforms/01-introduction.md)
+[← Previous: dbt Packages](10-dbt-packages.md) · [Next: dbt on Snowflake and Power BI →](snowflake-power-bi.md)
 <!-- nav:end -->

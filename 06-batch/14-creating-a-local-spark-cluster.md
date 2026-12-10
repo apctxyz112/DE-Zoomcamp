@@ -1,8 +1,8 @@
 ---
 video_url: https://www.youtube.com/watch?v=HXBwSlXo5IA
 video_duration_seconds: 929
-prev_url: 13-connecting-to-google-cloud-storage.md
-next_url: 15-setting-up-a-dataproc-cluster.md
+prev_url: 13-spark-rustfs.md
+next_url: 16-spark-output-snowflake.md
 ---
 # Creating a Local Spark Cluster
 
@@ -206,5 +206,5 @@ After that nothing is running, and trying to connect gives an error - the
 cluster is really gone.
 
 <!-- nav:start -->
-[← Previous: Connecting to Google Cloud Storage](13-connecting-to-google-cloud-storage.md) · [Next: Setting up a Dataproc Cluster →](15-setting-up-a-dataproc-cluster.md)
+[← Previous: Read and write Parquet in RustFS](13-spark-rustfs.md) · [Next: Load Spark output into Snowflake →](16-spark-output-snowflake.md)
 <!-- nav:end -->

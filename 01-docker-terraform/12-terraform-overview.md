@@ -2,7 +2,7 @@
 video_url: https://www.youtube.com/watch?v=18jIzE41fJ4
 video_duration_seconds: 190
 prev_url: 11-cleanup.md
-next_url: 13-gcp-overview.md
+next_url: 13-terraform-docker-rustfs.md
 ---
 # Terraform Overview
 
@@ -46,7 +46,7 @@ cloud platform:
    * The Terraform Registry is the main directory of publicly available providers from most major infrastructure platforms.
 * `resource`
   * blocks to define components of your infrastructure
-  * Project modules/resources: google_storage_bucket, google_bigquery_dataset, google_bigquery_table
+  * Project modules/resources: `docker_network`, `docker_volume` and `docker_container`
 * `variable` & `locals`
   * runtime arguments and constants
 
@@ -56,16 +56,14 @@ cloud platform:
 2. `terraform plan`:
     * Matches/previews local changes against a remote state, and proposes an Execution Plan.
 3. `terraform apply`:
-    * Asks for approval to the proposed plan, and applies changes to cloud
+    * Asks for approval to the proposed plan and applies changes via the configured provider
 4. `terraform destroy`
-    * Removes your stack from the Cloud
+    * Removes the resources Terraform manages
 
-## Terraform Workshop to create GCP Infra
-Continue [here](./terraform): `week_1_basics_n_setup/1_terraform_gcp/terraform`
+## Terraform Workshop
 
-## References
-https://learn.hashicorp.com/collections/terraform/gcp-get-started
+Continue with [Terraform and RustFS](13-terraform-docker-rustfs.md) to provision a local Docker service.
 
 <!-- nav:start -->
-[← Previous: Cleanup](11-cleanup.md) · [Next: GCP Overview →](13-gcp-overview.md)
+[← Previous: Cleanup](11-cleanup.md) · [Next: Terraform và RustFS →](13-terraform-docker-rustfs.md)
 <!-- nav:end -->

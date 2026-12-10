@@ -11,12 +11,7 @@ synthetic events with occasional delays to see what happens.
 
 *A primary-key upsert lets a late event correct the published aggregate in place.*
 
-Download and run the real-time producer:
-
-```bash
-PREFIX="https://raw.githubusercontent.com/DataTalksClub/data-engineering-zoomcamp/main/07-streaming/workshop"
-wget ${PREFIX}/src/producers/producer_realtime.py -P src/producers/
-```
+From `07-streaming/code`, run the [real-time producer](code/src/producers/producer_realtime.py):
 
 ```bash
 uv run python src/producers/producer_realtime.py

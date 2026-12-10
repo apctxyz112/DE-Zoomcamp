@@ -33,7 +33,6 @@ Prerequisites:
 Code:
 
 - [Reference code](code/) in this module's `code/` directory
-- [Code created during the workshop](code/live/) by Alexey
 
 The units that follow walk through building everything from scratch - you can
 follow along step by step or study the existing files and run the commands.

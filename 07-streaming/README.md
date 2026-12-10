@@ -28,8 +28,7 @@
 
 ## Optional material
 
-* [Kafka theory](theory/) — video lectures on Kafka concepts with Java examples
-* [Extras](extras/) — Python and PyFlink examples from previous years
+* [Kafka theory and Java examples](https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/07-streaming/theory)
 
 ## Community notes
 

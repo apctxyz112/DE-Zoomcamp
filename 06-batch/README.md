@@ -21,7 +21,9 @@
 Units 11 and 12 cover RDDs, which the module marks optional, as is the taxi-data
 preparation in unit 6 and the guided Linux install in unit 3.
 
-## Homework
+## Thực hành cuối module
+
+Chạy [Spark với RustFS](13-spark-rustfs.md), sau đó đối chiếu tổng với [bảng Snowflake](16-spark-output-snowflake.md).
 
 
 # Community notes

@@ -38,7 +38,7 @@ version: 2
 sources:
   - name: staging
     description: >
-      Raw NYC taxi trip data loaded from BigQuery external tables.
+      Raw NYC taxi trip data loaded into the Snowflake RAW schema.
       Contains both yellow and green taxi trip records for 2019-2020.
     database: production
     schema: trips_data_all

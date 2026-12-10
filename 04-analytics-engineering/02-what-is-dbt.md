@@ -85,28 +85,9 @@ There's a free Developer plan that works for small teams or individual learning.
 
 ---
 
-## The course setup — two paths
+## The course setup
 
-The Zoomcamp gives you two options, and the videos will alternate between them (version A and version B):
-
-### Option A: BigQuery + dbt Cloud (recommended)
-
-- Data warehouse: BigQuery (assuming you set this up in previous weeks)
-- dbt: dbt Cloud Developer plan (free account, web IDE)
-- No local installation needed
-
-This is the path most of the videos will follow. It's the fastest way to get started and closest to how teams actually use dbt in production.
-
-### Option B: DuckDB + dbt Core
-
-- Data warehouse: DuckDB (local or however you've got it set up)
-- dbt: dbt Core installed locally
-- Dev environment: your own IDE (VS Code, etc.)
-- Orchestration: you'll need to handle this separately (Airflow, Prefect, whatever)
-
-This path gives you more hands-on control but requires more setup.
-
----
+The [Snowflake and Power BI lab](snowflake-power-bi.md) uses dbt Core in a local terminal with the Snowflake adapter. It reads the two taxi tables from the RAW schema, builds staging and marts, and supplies a tested table for the Power BI report.
 
 ## The project flow
 

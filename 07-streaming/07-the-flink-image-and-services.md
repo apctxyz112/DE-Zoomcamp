@@ -10,22 +10,8 @@ Docker image with Python, PyFlink, and connector JARs.
 
 *The image packages the workshop dependencies; the JobManager coordinates work while TaskManager slots execute it in parallel.*
 
-Download the Flink build files:
-
-```bash
-PREFIX="https://raw.githubusercontent.com/DataTalksClub/data-engineering-zoomcamp/main/07-streaming/workshop"
-
-wget ${PREFIX}/Dockerfile.flink
-wget ${PREFIX}/pyproject.flink.toml
-wget ${PREFIX}/flink-config.yaml
-```
-
-> If you cloned the repository, these files are already in the
-> `cohorts/2027/07-streaming/code/` directory.
-
-You can look at
-[`Dockerfile.flink`](https://github.com/DataTalksClub/data-engineering-zoomcamp/blob/main/cohorts/2027/07-streaming/code/Dockerfile.flink)
-to see what it does:
+The Flink build files are in this module's [code directory](code/).
+Read [Dockerfile.flink](code/Dockerfile.flink) to see what it does:
 
 - Starts from the official Flink image (`flink:2.2.0-scala_2.12-java17`)
 - Installs Python 3.12 and PyFlink via uv

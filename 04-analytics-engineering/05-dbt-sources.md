@@ -17,46 +17,25 @@ This video is about telling dbt where your raw data actually lives. Sources are 
 ## Defining Sources
 
 ### `sources.yml`
-- A **YAML file** inside `models/staging/` that tells dbt where your raw data is
-- The **name** of the file is arbitrary — common choices are `sources.yml`, `_sources.yml` (underscore so it sorts to the top), or something named after the origin like `bigquery_sources.yml`
-- You give your source a **name** — this is arbitrary too. Think of it as a label: `raw`, `raw_data`, or something more descriptive like `google_analytics_data` or `finance_data`
-- Then you provide three fields that are **not** arbitrary — they must exactly match your warehouse:
-  - **database** — the database name or GCP project
-  - **schema** — the schema inside that database or BigQuery dataset
-  - **tables** — the individual tables you want to reference
+
+The YAML file under `models/staging/` maps the project label `raw` to the Snowflake warehouse tables:
 
 ```yaml
 sources:
-  - name: nytaxi
-    database: taxi_rides_ny # Or name of your GCP project
-    schema: prod # Or name of your BigQuery dataset
-
+  - name: raw
+    database: NYC_TAXI_DB
+    schema: RAW
     tables:
       - name: green_tripdata
       - name: yellow_tripdata
 ```
 
-> 📄 [Sources — full reference](https://docs.getdbt.com/docs/build/sources)
-
-### Local (DuckDB) vs BigQuery — what goes where
-
-The meaning of database, schema, and tables changes depending on your setup:
-
-| Field | Local (DuckDB) | BigQuery |
-|---|---|---|
-| **database** | `taxi_rides_ny` | Your GCP Project ID |
-| **schema** | `main` | Your BigQuery Dataset name (e.g. `trips_data_all`) |
-| **tables** | `green_tripdata`, `yellow_tripdata` | Same table names |
-
-- If you followed the default local setup, these names should be exactly right out of the box
-- If you're on BigQuery, just double-check that your table names match what you actually have in your dataset
-
----
+In this project, the database and schema can be set using `SNOWFLAKE_DATABASE` and `SNOWFLAKE_SCHEMA`. Confirm the tables and role permissions in Snowsight before running dbt. [Project source definition](taxi_rides_ny/models/staging/sources.yml)
 
 ## Using Sources in Your Models
 
 ### The `source()` function
-- Instead of hard-coding the full path to your table (e.g. `FROM production.trips_data_all.green_tripdata`), you use the **`source()`** function
+- Instead of hard-coding the full path to your table (e.g. `FROM NYC_TAXI_DB.RAW.GREEN_TRIPDATA`), you use the **`source()`** function
 - It's a **Jinja macro** — you'll recognize it by the double curly brackets `{{ }}`
 - It takes two arguments:
   - The **source name** — the one you defined in your YAML (e.g. `staging`)

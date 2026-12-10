@@ -6,21 +6,6 @@ current_cohort: "2027"
 cohorts:
   - identifier: "2027"
     content: root
-  - identifier: "2026"
-    content: cohorts/2026
-    legacy: true
-  - identifier: "2025"
-    content: cohorts/2025
-    legacy: true
-  - identifier: "2024"
-    content: cohorts/2024
-    legacy: true
-  - identifier: "2023"
-    content: cohorts/2023
-    legacy: true
-  - identifier: "2022"
-    content: cohorts/2022
-    legacy: true
 description: |
   Data Engineering Zoomcamp is a free, intensive course that takes you from data engineering fundamentals to building production-grade data pipelines with industry-standard tools. No previous data engineering experience is required.
 

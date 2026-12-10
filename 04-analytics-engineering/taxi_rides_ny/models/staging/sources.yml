@@ -1,22 +1,8 @@
 sources:
   - name: raw
     description: Raw taxi trip data from NYC TLC
-    database: |
-      {%- if target.type == 'bigquery' -%}
-        {{ env_var('GCP_PROJECT_ID', 'please-add-your-gcp-project-id-here') }}
-      {%- elif target.type == 'snowflake' -%}
-        {{ env_var('SNOWFLAKE_DATABASE', 'NYC_TAXI_DB') | upper }}
-      {%- else -%}
-        taxi_rides_ny
-      {%- endif -%}
-    schema: |
-      {%- if target.type == 'bigquery' -%}
-        nytaxi
-      {%- elif target.type == 'snowflake' -%}
-        {{ env_var('SNOWFLAKE_SCHEMA', 'RAW') | upper }}
-      {%- else -%}
-        prod
-      {%- endif -%}
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'NYC_TAXI_DB') | upper }}"
+    schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'RAW') | upper }}"
     tables:
       - name: green_tripdata
         description: Raw green taxi trip records

@@ -5,9 +5,7 @@
 select
     -- Grouping dimensions
     coalesce(pickup_zone, 'Unknown Zone') as pickup_zone,
-    {% if target.type == 'bigquery' %}cast(date_trunc(pickup_datetime, month) as date)
-    {% else %}cast(date_trunc('month', pickup_datetime) as date)
-    {% endif %} as revenue_month,
+    cast(date_trunc('month', pickup_datetime) as date) as revenue_month,
     service_type,
 
     -- Revenue breakdown (summed by zone, month, and service type)

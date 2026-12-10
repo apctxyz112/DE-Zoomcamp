@@ -1,7 +1,7 @@
 ---
 video_url: https://www.youtube.com/watch?v=dcHe5Fl3MF8
 video_duration_seconds: 571
-prev_url: ../05-data-platforms/10-core-concepts-commands.md
+prev_url: ../05-data-platforms/README.md
 next_url: 02-introduction-to-spark.md
 ---
 # Introduction to Batch Processing
@@ -123,5 +123,5 @@ module, and we touched Python scripts in week one. So the rest of this
 module is about Spark. See you in the next video.
 
 <!-- nav:start -->
-[← Previous: Core Concepts: Commands](../05-data-platforms/10-core-concepts-commands.md) · [Next: Introduction to Spark →](02-introduction-to-spark.md)
+[← Previous: Nền tảng dữ liệu đầu cuối](../05-data-platforms/README.md) · [Next: Introduction to Spark →](02-introduction-to-spark.md)
 <!-- nav:end -->

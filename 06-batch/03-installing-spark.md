@@ -231,8 +231,7 @@ Alternatively, if the setups above don't work, you can run Spark in Google Colab
 * [Google Colab Instructions](https://medium.com/gitconnected/launch-spark-on-google-colab-and-connect-to-sparkui-342cad19b304)
 * [Google Colab Starter Notebook](https://github.com/aaalexlit/medium_articles/blob/main/Spark_in_Colab.ipynb)
 
-Spark on YARN, needed for the Spark-and-Docker material rather than for this
-unit, has its own guide: [Hadoop and YARN](setup/hadoop-yarn.md).
+For an end-to-end local storage lab, see [Spark with RustFS](13-spark-rustfs.md).
 
 <!-- nav:start -->
 [← Previous: Introduction to Spark](02-introduction-to-spark.md) · [Next: First Look at Spark/PySpark →](04-first-look-at-spark.md)

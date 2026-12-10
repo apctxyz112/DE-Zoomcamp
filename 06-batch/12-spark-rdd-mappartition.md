@@ -2,7 +2,7 @@
 video_url: https://www.youtube.com/watch?v=k3uB2K99roI
 video_duration_seconds: 1004
 prev_url: 11-operations-on-spark-rdds.md
-next_url: 13-connecting-to-google-cloud-storage.md
+next_url: 13-spark-rustfs.md
 ---
 # Spark RDD mapPartition
 
@@ -273,5 +273,5 @@ RDDs ends.
   applying a model to each partition as a pandas DataFrame.
 
 <!-- nav:start -->
-[← Previous: Operations on Spark RDDs](11-operations-on-spark-rdds.md) · [Next: Connecting to Google Cloud Storage →](13-connecting-to-google-cloud-storage.md)
+[← Previous: Operations on Spark RDDs](11-operations-on-spark-rdds.md) · [Next: Read and write Parquet in RustFS →](13-spark-rustfs.md)
 <!-- nav:end -->

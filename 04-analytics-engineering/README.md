@@ -22,9 +22,7 @@
 
 ## Setup guides
 
-* [Local setup (DuckDB + dbt Core)](setup/local_setup.md)
-* [Cloud setup (BigQuery + dbt Cloud)](setup/cloud_setup.md)
-* [DuckDB troubleshooting](setup/duckdb_troubleshooting.md)
+* [Cấu hình dbt Core cho Snowflake và Power BI](snowflake-power-bi.md)
 
 ## Companion files
 
